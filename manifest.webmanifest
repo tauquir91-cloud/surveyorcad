@@ -1,0 +1,17 @@
+{
+  "name": "নকশা ক্যাড",
+  "short_name": "নকশা ক্যাড",
+  "description": "সার্ভেয়ারদের জন্য বাংলা মোবাইল ক্যাড — মৌজা নকশা ট্রেস, মাপ, প্রিন্ট। নির্মাতা: মোঃ তাওকীর আহমেদ",
+  "lang": "bn",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14171c",
+  "theme_color": "#14171c",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

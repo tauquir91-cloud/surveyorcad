@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>নকশা ক্যাড</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14171c">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="নকশা ক্যাড — সার্ভেয়ারদের জন্য বাংলা মোবাইল ক্যাড। নির্মাতা: মোঃ তাওকীর আহমেদ, সার্ভেয়ার, পীরগঞ্জ, রংপুর।">
+<meta name="author" content="মোঃ তাওকীর আহমেদ, সার্ভেয়ার, উপজেলা সেটেলমেন্ট অফিস, পীরগঞ্জ, রংপুর">
+<!-- নকশা ক্যাড · নির্মাতা: মোঃ তাওকীর আহমেদ, সার্ভেয়ার, উপজেলা সেটেলমেন্ট অফিস, পীরগঞ্জ, রংপুর · © ২০২৬ সর্বস্বত্ব সংরক্ষিত · সবার জন্য বিনামূল্যে; বিক্রি বা নিজের নামে প্রকাশ নিষেধ -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#14171c;--pn:#1d2128;--pn2:#2a303a;--ln:#363d49;--ink:#eef1f5;--mut:#a3adbb;--ac:#2f8cff;--bad:#d64545}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 'Noto Sans Bengali',system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+#app{display:flex;flex-direction:column;height:100dvh;padding-top:env(safe-area-inset-top)}
+.ib{width:42px;height:42px;border:0;background:none;border-radius:10px;display:grid;place-items:center;flex:none;padding:0}
+.ib:active{background:var(--pn2)}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<style>
+#hd{display:flex;align-items:center;gap:4px;height:52px;padding:0 6px;background:var(--pn);border-bottom:1px solid var(--ln);flex:none}
+#hd b{font-size:17px;white-space:nowrap;margin-inline:4px}
+@media(max-width:430px){#hd b{display:none}}
+.ib.on{background:var(--ac);color:#fff}
+#lc{display:flex;align-items:center;gap:6px;height:36px;padding:0 10px;border-radius:18px;border:1px solid var(--ln);background:var(--pn2);max-width:40vw;overflow:hidden;white-space:nowrap;font-size:14px}
+#lc i{width:14px;height:14px;border-radius:4px;flex:none}
+.sp{flex:1}
+</style>
+<header id="hd">
+  <b>নকশা ক্যাড</b>
+  <button id="lc" aria-label="লেয়ার"><i id="lcI"></i><span id="lcN"></span></button>
+  <div class="sp"></div>
+  <button class="ib" id="bSel" aria-label="নির্বাচন"><svg class="i" viewBox="0 0 24 24"><path d="M5 3l13 8-6 1.5L9 19z"/></svg></button>
+  <button class="ib" id="bUndo" aria-label="আনডু"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+  <button class="ib" id="bRedo" aria-label="রিডু"><svg class="i" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+  <button class="ib" id="bImg" aria-label="ইমেজ ও স্কেল"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg></button>
+  <button class="ib" id="bMenu" aria-label="ফাইল"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+</header>
+
+<style>
+#wrap{position:relative;flex:1;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#fab{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:8px}
+.fb{width:46px;height:46px;border-radius:12px;background:rgba(29,33,40,.92);border:1px solid var(--ln);display:grid;place-items:center;font-size:11px;padding:0}
+.fb.on{background:var(--ac);border-color:var(--ac);color:#fff}
+#bPt{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);height:52px;padding:0 26px;border-radius:26px;border:0;background:var(--ac);color:#fff;font-size:17px;font-weight:700;display:none;box-shadow:0 4px 16px #0008}
+#stat{position:absolute;left:8px;bottom:6px;font-size:12px;color:var(--mut);background:rgba(20,23,28,.75);padding:2px 8px;border-radius:8px;pointer-events:none}
+</style>
+<div id="wrap">
+  <canvas id="cv"></canvas>
+  <div id="fab">
+    <button class="fb" id="fCross" aria-label="ক্রসহেয়ার"><svg class="i" viewBox="0 0 24 24"><path d="M12 2v7M12 15v7M2 12h7M15 12h7"/></svg></button>
+    <button class="fb on" id="fSnap" aria-label="স্ন্যাপ"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="8" height="8"/><path d="M3 21L8 16M21 3l-5 5"/></svg></button>
+    <button class="fb" id="fLen" aria-label="দৈর্ঘ্য দেখাও"><svg class="i" viewBox="0 0 24 24"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg></button>
+    <button class="fb" id="fFit" aria-label="সব দেখাও"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  </div>
+  <button id="bPt">বিন্দু দিন</button>
+  <div id="stat"></div>
+</div>
+
+<style>
+#cmd{background:var(--pn);border-top:1px solid var(--ln);padding:8px 10px;max-height:42vh;overflow:auto;flex:none}
+#pr{font-weight:600;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;margin-top:6px}
+.b{height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--ln);background:var(--pn2);white-space:nowrap}
+.b.p{background:var(--ac);border-color:var(--ac);color:#fff}
+.b.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.seg .b{height:34px;padding:0 10px;font-size:13.5px;border-radius:17px}
+.seg .b.on{background:#fff;color:#111;border-color:#fff}
+.f{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:2px}
+.f input,.f select{width:104px;height:40px;border-radius:10px;border:1px solid var(--ln);background:#10141a;padding:0 8px;font-size:16px;color:var(--ink)}
+.ck{display:flex;align-items:center;gap:6px;height:40px;font-size:14px}
+.ck input{width:20px;height:20px}
+textarea{width:100%;min-height:60px;border-radius:10px;border:1px solid var(--ln);background:#10141a;padding:8px;font-size:16px;color:var(--ink)}
+select{height:40px;border-radius:10px;border:1px solid var(--ln);background:#10141a;padding:0 8px;font-size:15px}
+input[type=range]{width:140px}
+.info{font-size:13px;color:var(--mut);margin-top:4px}
+.info b{color:var(--ink);font-weight:600}
+</style>
+<div id="cmd"><div id="pr"></div><div id="cb"></div></div>
+
+<style>
+#tb{display:flex;overflow-x:auto;background:#171b21;border-top:1px solid var(--ln);padding:4px 4px calc(4px + env(safe-area-inset-bottom));flex:none;scrollbar-width:none}
+.t{flex:none;width:68px;height:58px;border:0;background:none;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;color:var(--mut);padding:0}
+.t.on{background:var(--ac);color:#fff}
+</style>
+<nav id="tb"></nav>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;z-index:20}
+.sheet.open{display:flex}
+.sheet>div{background:var(--pn);width:100%;max-height:86dvh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 14px calc(24px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet{align-items:center;justify-content:center}.sheet>div{max-width:540px;border-radius:18px}}
+.shh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.shh h3{margin:0;font-size:19px}
+.sec{border-top:1px solid var(--ln);padding:12px 0}
+.sec h4{margin:0 0 6px;font-size:15px}
+.lay{display:grid;grid-template-columns:30px 44px minmax(0,1fr) 42px 42px 42px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--ln)}
+.lay input[type=text]{height:40px;border-radius:10px;border:1px solid var(--ln);background:#10141a;padding:0 8px;font-size:16px;width:100%}
+.lay input[type=radio]{width:22px;height:22px}
+input[type=color]{width:44px;height:38px;border:0;padding:0;background:none}
+.ib.off{opacity:.35}
+.fileb{display:inline-flex;align-items:center;height:44px;padding:0 16px;border-radius:10px;background:var(--ac);color:#fff;font-weight:600}
+.fileb input{display:none}
+.help{font-size:13.5px;color:var(--mut)}
+.help li{margin-bottom:4px}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#000d;color:#fff;padding:8px 14px;border-radius:10px;font-size:14px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+</style>
+
+<div class="sheet" id="shLay"><div>
+  <div class="shh"><h3>লেয়ার</h3><button class="ib" data-close aria-label="বন্ধ"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="help">গোল বোতাম = চালু লেয়ার (নতুন আঁকা এখানে যাবে)। রং বদলাতে রঙের ঘরে চাপুন।</div>
+  <div id="layList"></div>
+  <div class="row"><button class="b p" id="addLay">+ নতুন লেয়ার</button></div>
+</div></div>
+
+<div class="sheet" id="shImg"><div>
+  <div class="shh"><h3>ইমেজ ও স্কেল</h3><button class="ib" data-close aria-label="বন্ধ"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sec">
+    <label class="fileb">ম্যাপের ইমেজ যোগ করুন<input type="file" id="imgF" accept="image/*" multiple></label>
+    <div class="help" style="margin-top:6px">একাধিক ইমেজ আনা যায় (যেমন আরএস ও সিএস নকশা)। প্রতিটা আলাদা ভাবে দেখানো/লুকানো, লক ও বাছাই করা যায়। বাছাই করে সরাও/রোটেট/স্কেল/মেলাও টুল দিয়ে বসান। গোল বোতাম = যে ইমেজে স্কেল, স্বচ্ছতা ও পরিষ্কার কাজ করবে।</div>
+    <div id="imgList"></div>
+    <div class="info" id="imgInfo"></div>
+  </div>
+  <div class="sec">
+    <h4>১) স্কেল ও DPI দিয়ে (গোল বোতামের ইমেজ)</h4>
+    <div class="row">
+      <label class="f">স্কেল<select id="scSel" style="width:220px">
+        <option value="16">১৬ ইঞ্চি = ১ মাইল (১″ = ৩৩০ ফুট)</option>
+        <option value="32">৩২ ইঞ্চি = ১ মাইল (১″ = ১৬৫ ফুট)</option>
+        <option value="64">৬৪ ইঞ্চি = ১ মাইল (১″ = ৮২.৫ ফুট)</option>
+        <option value="80">৮০ ইঞ্চি = ১ মাইল (১″ = ৬৬ ফুট)</option>
+        <option value="c">কাস্টম</option>
+      </select></label>
+      <label class="f" id="scCusW" style="display:none">কত ইঞ্চি = ১ মাইল<input id="scCus" inputmode="decimal" value="16"></label>
+      <label class="f">স্ক্যান DPI<input id="dpi" inputmode="decimal" value="300"></label>
+      <button class="b p" id="scApply">স্কেল প্রয়োগ</button>
+    </div>
+    <div class="help" style="margin-top:6px">স্ক্যান করার সময় যে DPI দিয়েছিলেন সেটাই দিন। ফাইলে DPI থাকলে নিজে থেকেই বসে যাবে।</div>
+  </div>
+  <div class="sec">
+    <h4>২) দুই বিন্দু দিয়ে ক্যালিব্রেট (সবচেয়ে নির্ভুল)</h4>
+    <div class="help">ম্যাপের যে দুটি বিন্দুর আসল দূরত্ব জানেন (যেমন গ্রিড লাইন), সেগুলোতে ট্যাপ করে দূরত্ব লিখুন।</div>
+    <div class="row"><button class="b" id="calBtn">ক্যালিব্রেট শুরু</button></div>
+  </div>
+  <div class="sec">
+    <h4>৩) নকশা পরিষ্কার</h4>
+    <div class="help">স্ক্যানের ধূসর ছায়া, ছিটেফোঁটা ময়লা সরিয়ে শুধু কালো দাগ রাখে — অটো ট্রেস আরও নির্ভুল হয়। আসল ইমেজ নষ্ট হয় না।</div>
+    <div class="row">
+      <label class="f">কালোর সীমা: <span id="clV">১২০</span><input type="range" id="clTh" min="40" max="220" value="120"></label>
+      <label class="f">ময়লার মাপ: <span id="spV">৪০</span><input type="range" id="clSp" min="0" max="400" step="10" value="40"></label>
+    </div>
+    <div class="row"><button class="b p" id="clGo">পরিষ্কার করুন</button><button class="b" id="clOff">আসল ইমেজ</button></div>
+  </div>
+  <div class="sec">
+    <h4>দেখানো</h4>
+    <div class="row">
+      <label class="ck"><input type="checkbox" id="imgOn" checked> ইমেজ দেখাও</label>
+      <label class="f">স্বচ্ছতা<input type="range" id="opR" min="10" max="100" value="85"></label>
+      <button class="b bad" id="imgDel">এই ইমেজ সরাও</button>
+    </div>
+    <div class="info" id="scInfo"></div>
+  </div>
+</div></div>
+
+<div class="sheet" id="shFile"><div>
+  <div class="shh"><h3>ফাইল</h3><button class="ib" data-close aria-label="বন্ধ"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sec">
+    <h4>এক্সপোর্ট</h4>
+    <div class="row">
+      <button class="b p" id="exDxf">DXF (অটোক্যাড)</button>
+      <button class="b" id="exPng">PNG ছবি</button>
+      <button class="b" id="exPrint">স্কেলে প্রিন্ট (PDF)</button>
+      <button class="b" id="exAcad">অটোক্যাড কমান্ড কপি</button>
+    </div>
+    <div class="help" style="margin-top:6px">DXF ফাইলটি zip হয়ে নামবে, খুলে অটোক্যাড/gnaCAD-এ ওপেন করুন। মাপ ফুটে থাকবে, লেয়ার, রং ও ডাইমেনশন সহ। অটোক্যাডে “Save As” দিয়ে DWG করে নিন।<br>“অটোক্যাড কমান্ড কপি”: কপি করে অটোক্যাডের কমান্ড লাইনে পেস্ট (Ctrl+V) করলেই দাগগুলো সেখানে আঁকা হয়ে যায় (কিছু নির্বাচিত থাকলে শুধু সেগুলো)।</div>
+  </div>
+  <div class="sec">
+    <h4>প্রজেক্ট</h4>
+    <div class="row">
+      <button class="b" id="pjSave">প্রজেক্ট সেভ (.json)</button>
+      <label class="b" style="display:inline-flex;align-items:center">প্রজেক্ট খুলুন<input type="file" id="pjOpen" accept=".json,application/json" style="display:none"></label>
+    </div>
+    <div class="row">
+      <button class="b bad" id="clrDraw">সব আঁকা মুছুন</button>
+      <button class="b bad" id="newAll">নতুন শুরু</button>
+    </div>
+    <div class="help" style="margin-top:6px">কাজ এই ফোনের ব্রাউজারে নিজে থেকেই সেভ থাকে। অন্য ফোনে নিতে প্রজেক্ট সেভ করুন।</div>
+  </div>
+  <div class="sec">
+    <h4>নির্মাতা</h4>
+    <div style="font-size:15px;line-height:1.6"><b>নকশা ক্যাড</b><br>ধারণা ও নির্মাণ: <b>মোঃ তাওকীর আহমেদ</b><br>সার্ভেয়ার, উপজেলা সেটেলমেন্ট অফিস, পীরগঞ্জ, রংপুর<br><span style="color:var(--mut)">© ২০২৬ মোঃ তাওকীর আহমেদ — সর্বস্বত্ব সংরক্ষিত।</span><div style="margin-top:8px;padding:8px 10px;border:1px solid var(--ln);border-radius:8px;font-size:14px"><b style="color:#3ecf6e">সবার জন্য বিনামূল্যে</b><br>যে কেউ অ্যাপটি বিনামূল্যে ব্যবহার করতে ও অন্যকে লিংক দিতে পারবেন। তবে অ্যাপটি বিক্রি করা, টাকার বিনিময়ে দেওয়া, নির্মাতার নাম মুছে ফেলা বা নিজের নামে প্রকাশ করা নিষেধ।</div><button id="instBtn" class="b p" style="display:none;margin-top:8px;width:100%">📲 মোবাইলে অ্যাপ হিসেবে ইনস্টল করুন</button></div>
+  </div>
+  <div class="sec help">
+    <h4 style="color:var(--ink)">ব্যবহার</h4>
+    <ul style="padding-left:18px;margin:0">
+      <li>দুই আঙুলে চিমটি = জুম, টানা = সরানো।</li>
+      <li>অটো ট্রেস → “প্লট”: দাগের ভিতরের সাদা জায়গায় ট্যাপ করলে কালো দাগের মাঝ বরাবর পুরো সীমানা বন্ধ পলিগন হয়।</li>
+      <li>ক্রসহেয়ার (ডানের প্রথম বোতাম) চালু করে আঙুল টেনে ক্রস সরান, তারপর “বিন্দু দিন” — নিখুঁত কাজের জন্য।</li>
+      <li>স্ন্যাপ: প্রান্ত, ছেদবিন্দু, মধ্যবিন্দু, কেন্দ্র ও লাইনের উপরের বিন্দুতে আটকে যায় (সবুজ চিহ্ন)।</li>
+      <li>কোণ: ০° = ডানে (পূর্ব), ৯০° = উপরে (উত্তর)। ডিগ্রি-মিনিট-সেকেন্ড লিখতে পারেন: ৪৫ ৩০ ১৫ বা 45°30'15"।</li>
+      <li>“আগের দিকের সাপেক্ষে” টিক দিলে কোণ আগের লাইনের দিক থেকে ধরা হবে (বামে +, ডানে −)।</li>
+      <li>নির্বাচন: একটি পলিলাইন বাছাই করে তার কোণার চৌকো বিন্দুতে ট্যাপ করলে সেই বিন্দু সরানো/মোছা যায়।</li>
+      <li>মুছুন টুলে: পুরো বস্তু, শুধু একটি অংশ, ছেদ পর্যন্ত কাটা (ট্রিম) বা বক্স দিয়ে অনেকগুলো।</li>
+      <li>মেলাও: আরএস/সিএস নকশা মেলাতে নির্বাচিত আঁকা দুই জোড়া বিন্দু দিয়ে ঘুরিয়ে-বড়-ছোট করে বসান।</li>
+      <li>বাংলা লিখতে ফোনের বাংলা কিবোর্ড ব্যবহার করুন।</li>
+    </ul>
+  </div>
+</div></div>
+
+<div class="sheet" id="shCopy"><div>
+  <div class="shh"><h3>অটোক্যাড কমান্ড</h3><button class="ib" data-close aria-label="বন্ধ"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="help">নিচের লেখাটা পুরোটা কপি করে অটোক্যাডের কমান্ড লাইনে পেস্ট করুন।</div>
+  <textarea id="acTxt" readonly style="min-height:200px;font-size:12px;font-family:monospace"></textarea>
+  <div class="row"><button class="b p" id="acCopy2">কপি</button><button class="b" id="acSave">.txt ফাইল হিসেবে সেভ</button></div>
+</div></div>
+
+<div id="toast"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const cv=$('cv'),ctx=cv.getContext('2d');
+const BN='০১২৩৪৫৬৭৮৯';
+const bn=s=>String(s).replace(/\d/g,d=>BN[d]);
+const en=s=>String(s??'').replace(/[০-৯]/g,d=>BN.indexOf(d)).replace(/,/g,'').trim();
+const num=v=>{const s=en(v);if(s==='')return NaN;const n=Number(s);return isFinite(n)?n:NaN};
+const f2=n=>bn((Math.round(n*100)/100).toLocaleString('en-US',{maximumFractionDigits:2}));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FONT="'Noto Sans Bengali',sans-serif";
+function pAng(v){const t=en(v);if(t==='')return NaN;const neg=/^-/.test(t);const p=t.replace(/[^0-9.]+/g,' ').trim().split(/\s+/).map(Number);if(!p.length||isNaN(p[0]))return NaN;const a=p[0]+(p[1]||0)/60+(p[2]||0)/3600;return neg?-a:a}
+function dms(v,ascii){v=((v%360)+360)%360;let d=Math.floor(v),m=Math.floor((v-d)*60+1e-9),s=Math.round(((v-d)*60-m)*60);if(s>=60){s=0;m++}if(m>=60){m=0;d++}const p=n=>String(n).padStart(2,'0');return ascii?`${d}%%d${p(m)}'${p(s)}"`:bn(`${d}°${p(m)}′${p(s)}″`)}
+
+/* ---------- state ---------- */
+const st={layers:[],cur:2,nl:5,ents:[],nid:1,ftpp:1,imgOp:.85,imgOn:true,showLen:false,snap:true,img:null,scale:'',ipm:16,dpi:300};
+let view={x:40,y:40,z:1};
+let W=0,H=0,dpr=1;
+let selImg=new Set(),liveBox=null;
+let sel=new Set(),tool='sel',T={pts:[]};
+const inp={pgF:'pento',pgBL:true,pgBT:'আর.এস ম্যাপের অংশ',pgTT:'pento',pgL:true,pgL1:'আর এস দাগ',pgL2:'সি এস দাগ',prM:'frame',pgP:'A4',pgO:'p',pgS:'16',pgT:true,bxM:'rect',prP:'A4',prO:'p',prS:'16',prD:'150',prI:true,uN:true,uSh:true,uAc:false,tB:'1',tM:'plot',tG:'2',tL:false,tTh:'120',tJ:true,tA:true,tS:'1.2',oD:'10',tH:'',eM:'whole',mM:'d',dM:'lin',alS:true,pn:'১',plA:true,dvU:'sh'};
+let cursor=null,crossOn=false,cross=null,snapHit=null,lastTrace=null;
+let undoS=[],redoS=[];
+const newG=()=>{st.ng=(st.ng||0)+1;return st.ng};
+function defLayers(){st.layers=[{id:1,name:'০',color:'#00c8ff',vis:1,lock:0},{id:2,name:'সীমানা',color:'#ff3030',vis:1,lock:0},{id:3,name:'রাস্তা',color:'#ffa400',vis:1,lock:0},{id:4,name:'লেখা',color:'#2f8cff',vis:1,lock:0},{id:5,name:'ডাইমেনশন',color:'#19c37d',vis:1,lock:0}];st.cur=2;st.nl=6}
+defLayers();
+
+const lay=id=>st.layers.find(l=>l.id===id);
+const isArea=e=>{const l=lay(e.l);return !!(l&&l.area)};
+function areaLayer(){let l=st.layers.find(x=>x.area);if(!l){l={id:st.nl++,name:'প্লট এলাকা',color:'#9aa4b2',vis:0,lock:0,area:1};st.layers.push(l)}return l.id}
+const ent=id=>st.ents.find(e=>e.id===id);
+const visE=e=>{const l=lay(e.l);return l&&l.vis};
+const editE=e=>{const l=lay(e.l);return l&&l.vis&&!l.lock};
+
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
+
+/* ---------- geometry ---------- */
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const ang=(a,b)=>Math.atan2(-(b[1]-a[1]),b[0]-a[0])*180/Math.PI;
+const nA=a=>((a%360)+360)%360;
+function polar(p,L,deg){const r=deg*Math.PI/180;return [p[0]+L*Math.cos(r),p[1]-L*Math.sin(r)]}
+function rotP(p,c,deg){const r=deg*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r);const X=p[0]-c[0],Y=-(p[1]-c[1]);return [c[0]+X*cs-Y*sn,c[1]-(X*sn+Y*cs)]}
+function segD(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];const l=dx*dx+dy*dy;let t=l?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
+function proj(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];const l=dx*dx+dy*dy;const t=l?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l:0;return {t,q:[a[0]+t*dx,a[1]+t*dy]}}
+function segs(e){const s=[],p=e.pts;for(let i=0;i<p.length-1;i++)s.push([p[i],p[i+1]]);if(e.closed&&p.length>2)s.push([p[p.length-1],p[0]]);return s}
+function inPoly(p,q){let c=false;for(let i=0,j=q.length-1;i<q.length;j=i++){if(((q[i][1]>p[1])!==(q[j][1]>p[1]))&&(p[0]<(q[j][0]-q[i][0])*(p[1]-q[i][1])/(q[j][1]-q[i][1])+q[i][0]))c=!c}return c}
+function plen(e){let s=0;for(const [a,b] of segs(e))s+=dist(a,b);return s}
+function parea(pts){let s=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];s+=a[0]*b[1]-b[0]*a[1]}return Math.abs(s)/2}
+function inter(a,b,c,d){const r=[b[0]-a[0],b[1]-a[1]],s=[d[0]-c[0],d[1]-c[1]];const den=r[0]*s[1]-r[1]*s[0];if(Math.abs(den)<1e-9)return null;const t=((c[0]-a[0])*s[1]-(c[1]-a[1])*s[0])/den;return [a[0]+t*r[0],a[1]+t*r[1]]}
+function segX(a,b,c,d){const r=[b[0]-a[0],b[1]-a[1]],s=[d[0]-c[0],d[1]-c[1]];const den=r[0]*s[1]-r[1]*s[0];if(Math.abs(den)<1e-12)return null;const qx=c[0]-a[0],qy=c[1]-a[1];const t=(qx*s[1]-qy*s[0])/den,u=(qx*r[1]-qy*r[0])/den;return u>=-1e-9&&u<=1+1e-9?t:null}
+function circX(a,b,c,R){const dx=b[0]-a[0],dy=b[1]-a[1],fx=a[0]-c[0],fy=a[1]-c[1];const A=dx*dx+dy*dy,B=2*(fx*dx+fy*dy),C=fx*fx+fy*fy-R*R;const D=B*B-4*A*C;if(D<0||!A)return [];const s=Math.sqrt(D);return [(-B-s)/(2*A),(-B+s)/(2*A)]}
+const tw=e=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.font=`100px ${FONT}`;const w=Math.max(...String(e.s).split('\n').map(l=>ctx.measureText(l).width));ctx.restore();return w*e.h/100};
+function textBox(e){const w=tw(e),n=String(e.s).split('\n').length,h=e.h*(1+(n-1)*1.4);const x0=e.al==='c'?-w/2:e.al==='r'?-w:0,x1=x0+w;const c=[[x0,e.h*.3],[x1,e.h*.3],[x1,-h],[x0,-h]];return c.map(q=>rotP([e.p[0]+q[0],e.p[1]+q[1]],e.p,e.rot||0))}
+function dimG(e){const dx=e.b[0]-e.a[0],dy=e.b[1]-e.a[1],L=Math.hypot(dx,dy)||1,u=[dx/L,dy/L],n=[-u[1],u[0]],s=Math.sign(e.o)||1;return {u,n,s,L,A:[e.a[0]+n[0]*e.o,e.a[1]+n[1]*e.o],B:[e.b[0]+n[0]*e.o,e.b[1]+n[1]*e.o]}}
+function dimTP(e){const G=dimG(e);return [(G.A[0]+G.B[0])/2+G.n[0]*G.s*e.h*.8,(G.A[1]+G.B[1])/2+G.n[1]*G.s*e.h*.8]}
+const sweep=e=>nA(e.a2-e.a1);
+function adTP(e){return polar(e.c,e.r+e.h*1.1,e.a1+sweep(e)/2)}
+function inSweep(e,a){return nA(a-e.a1)<=sweep(e)+1e-9}
+function hitD(e,p){
+  if(e.t==='poly'){if(e.pts.length===1)return dist(p,e.pts[0]);let m=1e18;for(const [a,b] of segs(e))m=Math.min(m,segD(p,a,b));return m}
+  if(e.t==='circ')return Math.abs(dist(p,e.c)-e.r);
+  if(e.t==='text'){const bb=textBox(e);if(inPoly(p,bb))return 0;let m=1e18;for(let i=0;i<4;i++)m=Math.min(m,segD(p,bb[i],bb[(i+1)%4]));return m}
+  if(e.t==='ldim'){const G=dimG(e);return Math.min(segD(p,G.A,G.B),segD(p,e.a,G.A),segD(p,e.b,G.B),Math.max(0,dist(p,dimTP(e))-e.h))}
+  if(e.t==='adim'){let m=Math.max(0,dist(p,adTP(e))-e.h);if(inSweep(e,ang(e.c,p)))m=Math.min(m,Math.abs(dist(p,e.c)-e.r));return m}
+  return 1e18}
+function pick(p){const tol=18/view.z;let best=null,bd=tol;for(const e of st.ents){if(!editE(e))continue;const d=hitD(e,p);if(d<=bd){bd=d;best=e}}return best}
+function nearSeg(e,p){let r=null,bd=1e18;segs(e).forEach(([a,b],i)=>{const d=segD(p,a,b);if(d<bd){bd=d;r={e,i,a,b,d}}});return r}
+function segPick(p){const tol=18/view.z;let best=null;for(const e of st.ents){if(e.t!=='poly'||!editE(e)||e.pts.length<2)continue;const r=nearSeg(e,p);if(r&&r.d<=tol&&(!best||r.d<best.d))best=r}return best}
+function rectE(a,b){return {t:'poly',pts:[[a[0],a[1]],[b[0],a[1]],[b[0],b[1]],[a[0],b[1]]],closed:true}}
+function xf(e,fn,rd=0,k=1){const c=JSON.parse(JSON.stringify(e));
+  if(c.t==='poly')c.pts=c.pts.map(fn);
+  else if(c.t==='circ'){c.c=fn(c.c);c.r*=k}
+  else if(c.t==='text'){c.p=fn(c.p);c.rot=(c.rot||0)+rd;c.h*=k}
+  else if(c.t==='ldim'){c.a=fn(c.a);c.b=fn(c.b);c.o*=k;c.h*=k}
+  else if(c.t==='adim'){c.c=fn(c.c);c.a1+=rd;c.a2+=rd;c.r*=k;c.h*=k}
+  return c}
+function entPts(e){if(e.t==='poly')return e.pts;if(e.t==='circ'){const r=[];for(let a=0;a<360;a+=22.5)r.push(polar(e.c,e.r,a));return r}if(e.t==='text')return textBox(e);if(e.t==='ldim'){const G=dimG(e);return [e.a,e.b,G.A,G.B]}if(e.t==='adim'){const r=[e.c];for(let i=0;i<=8;i++)r.push(polar(e.c,e.r,e.a1+sweep(e)*i/8));return r}return []}
+function offPoly(pts,closed,d){
+  const n=pts.length,segN=closed?n:n-1,lines=[];
+  for(let i=0;i<segN;i++){const a=pts[i],b=pts[(i+1)%n];const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;const nx=-dy/l*d,ny=dx/l*d;lines.push([[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny]])}
+  const out=[];
+  for(let i=0;i<n;i++){let pv,nx;
+    if(closed){pv=lines[(i-1+segN)%segN];nx=lines[i%segN]}
+    else{if(i===0){out.push(lines[0][0]);continue}if(i===n-1){out.push(lines[segN-1][1]);continue}pv=lines[i-1];nx=lines[i]}
+    out.push(inter(pv[0],pv[1],nx[0],nx[1])||nx[0])}
+  return out}
+function dp(pts,tol){if(pts.length<3)return pts;const k=new Uint8Array(pts.length);k[0]=k[pts.length-1]=1;const s=[[0,pts.length-1]];while(s.length){const [a,b]=s.pop();let md=0,mi=-1;for(let i=a+1;i<b;i++){const d=segD(pts[i],pts[a],pts[b]);if(d>md){md=d;mi=i}}if(md>tol){k[mi]=1;s.push([a,mi],[mi,b])}}return pts.filter((_,i)=>k[i])}
+function hull(P){const p=P.map(q=>q.slice()).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);if(p.length<3)return p;const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}up.pop();lo.pop();return lo.concat(up)}
+function minRect(P){const h=hull(P);if(h.length<3)return null;let best=null;for(let i=0;i<h.length;i++){const a=h[i],b=h[(i+1)%h.length],L=dist(a,b);if(L<1e-9)continue;const u=[(b[0]-a[0])/L,(b[1]-a[1])/L],v=[-u[1],u[0]];let u0=1e18,u1=-1e18,v0=1e18,v1=-1e18;for(const q of h){const pu=q[0]*u[0]+q[1]*u[1],pv=q[0]*v[0]+q[1]*v[1];u0=Math.min(u0,pu);u1=Math.max(u1,pu);v0=Math.min(v0,pv);v1=Math.max(v1,pv)}const A=(u1-u0)*(v1-v0);if(!best||A<best.A)best={A,u,v,u0,u1,v0,v1}}
+  if(!best)return null;const {u,v}=best,pt=(a,b)=>[u[0]*a+v[0]*b,u[1]*a+v[1]*b];return [pt(best.u0,best.v0),pt(best.u1,best.v0),pt(best.u1,best.v1),pt(best.u0,best.v1)]}
+function clipHP(P,a,n,d){const out=[],f=p=>(p[0]-a[0])*n[0]+(p[1]-a[1])*n[1]-d;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],fp=f(p),fq=f(q);if(fp<=0)out.push(p);if((fp<0&&fq>0)||(fp>0&&fq<0)){const t=fp/(fp-fq);out.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t])}}return out}
+
+/* ---------- units ---------- */
+const ft=px=>px*st.ftpp;
+const ftT=px=>f2(ft(px))+' ফুট';
+function lenT(px){const f=ft(px),ch=Math.floor(f/66+1e-9),lk=(f-ch*66)/.66;return `${f2(f)} ফুট (${bn(ch)} চেইন ${f2(lk)} লিংক)`}
+const sh=px2=>px2*st.ftpp*st.ftpp/435.6;
+const acT=px2=>bn((px2*st.ftpp*st.ftpp/43560).toFixed(4));
+function areaT(px2){const a=px2*st.ftpp*st.ftpp;return `${f2(a)} বর্গফুট = <b>${f2(a/435.6)} শতক</b> = <b>${acT(px2)} একর</b>`}
+function areaLines(px2){const r=[];if(inp.uSh)r.push(`${f2(sh(px2))} শতক`);if(inp.uAc)r.push(`${acT(px2)} একর`);return r}
+// feet-inches like 10'-1" (inches rounded to the nearest whole inch)
+function ftIn(f,ascii){let F=Math.floor(f+1e-9),I=Math.round((f-F)*12);if(I>=12){F++;I=0}const s=`${F}'-${I}"`;return ascii?s:bn(s)}
+const dimStr=(e,ascii)=>e.t==='adim'?dms(sweep(e),ascii):ftIn(ft(dist(e.a,e.b)),ascii);
+
+/* ---------- undo / save ---------- */
+const snap=()=>JSON.stringify({e:st.ents,l:st.layers,n:st.nid,i:st.imgs||[]});
+function push(){undoS.push(snap());if(undoS.length>80)undoS.shift();redoS=[]}
+function restore(s){const o=JSON.parse(s);st.ents=o.e;st.layers=o.l;st.nid=o.n;if(o.i)st.imgs=o.i.filter(m=>IMC[m.id]);if(!lay(st.cur))st.cur=st.layers[0].id}
+function undo(){if(!undoS.length)return toast('আর আনডু নেই');redoS.push(snap());restore(undoS.pop());sel.clear();T={pts:[],step:T.step&&['move','copy','rot','scale','align'].includes(tool)?'pick':T.step};after()}
+function redo(){if(!redoS.length)return;undoS.push(snap());restore(redoS.pop());sel.clear();after()}
+function after(){save();ui();renderLay();req()}
+let svT;function save(){clearTimeout(svT);svT=setTimeout(()=>{try{localStorage.setItem('nakshaCad1',JSON.stringify({...st,view}))}catch(e){}},400)}
+function addEnt(e){e.id=st.nid++;if(e.l==null)e.l=st.cur;st.ents.push(e);save();return e}
+function delEnts(ids){const s=new Set(ids);st.ents=st.ents.filter(e=>!s.has(e.id));ids.forEach(i=>sel.delete(i));save()}
+
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('nakshaCad',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function kvSet(k,v){try{const db=await idb();await new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');v==null?tx.objectStore('kv').delete(k):tx.objectStore('kv').put(v,k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}catch(e){}}
+async function kvGet(k){try{const db=await idb();return await new Promise(res=>{const r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)})}catch(e){return null}}
+
+/* ---------- view ---------- */
+const s2w=(x,y)=>[(x-view.x)/view.z,(y-view.y)/view.z];
+const w2s=p=>[p[0]*view.z+view.x,p[1]*view.z+view.y];
+function extents(){let x0=1e18,y0=1e18,x1=-1e18,y1=-1e18;const ad=p=>{x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])};
+  if(st.imgOn)for(const m of imgs())if(m.vis&&IMC[m.id])corners(m).forEach(ad);
+  for(const e of st.ents){if(visE(e))entPts(e).forEach(ad)}
+  return x0<x1||y0<y1?[x0,y0,x1,y1]:null}
+function fit(){const b=extents();if(!b){view={x:W/2,y:H/2,z:1};req();return}const bw=Math.max(b[2]-b[0],1),bh=Math.max(b[3]-b[1],1);const z=Math.min((W-40)/bw,(H-40)/bh);view.z=Math.max(1e-4,Math.min(z,400));view.x=W/2-(b[0]+bw/2)*view.z;view.y=H/2-(b[1]+bh/2)*view.z;req();save()}
+function zoomAt(sx,sy,f){const w=s2w(sx,sy);view.z=Math.max(1e-4,Math.min(view.z*f,400));view.x=sx-w[0]*view.z;view.y=sy-w[1]*view.z;req()}
+
+/* ---------- snap ---------- */
+const SNK={end:'প্রান্ত',int:'ছেদ',mid:'মধ্য',cen:'কেন্দ্র',qd:'চতুর্থাংশ',ins:'লেখা',near:'লাইনে'};
+function doSnap(w){if(!st.snap)return null;const tol=16/view.z;let best=null,bd=tol;
+  const tst=(q,k)=>{const d=dist(w,q);if(d<bd){bd=d;best={p:[q[0],q[1]],k}}};
+  const near=[],cir=[];
+  for(const e of st.ents){if(!visE(e))continue;
+    if(e.t==='poly'){for(const q of e.pts)tst(q,'end');for(const [a,b] of segs(e)){tst([(a[0]+b[0])/2,(a[1]+b[1])/2],'mid');if(segD(w,a,b)<tol)near.push([a,b])}}
+    else if(e.t==='circ'){tst(e.c,'cen');for(const a of [0,90,180,270])tst(polar(e.c,e.r,a),'qd');if(Math.abs(dist(w,e.c)-e.r)<tol)cir.push(e)}
+    else if(e.t==='text')tst(e.p,'ins')}
+  if(T.pts)for(const q of T.pts)tst(q,'end');
+  for(const k of ['a','b','c','r1','s1','d1'])if(Array.isArray(T[k]))tst(T[k],'end');
+  if(near.length>1||(near.length&&cir.length)){
+    for(let i=0;i<near.length;i++){for(let j=i+1;j<near.length;j++){const [a,b]=near[i],[c,d]=near[j];const t=segX(a,b,c,d);if(t!=null&&t>=-1e-9&&t<=1+1e-9)tst([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],'int')}
+      for(const e of cir)for(const t of circX(near[i][0],near[i][1],e.c,e.r))if(t>=0&&t<=1){const [a,b]=near[i];tst([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],'int')}}}
+  if(!best){let nd=tol;for(const [a,b] of near){const {t,q}=proj(w,a,b);if(t>=0&&t<=1){const d=dist(w,q);if(d<nd){nd=d;best={p:q,k:'near'}}}}for(const e of cir){const a=ang(e.c,w),q=polar(e.c,e.r,a),d=dist(w,q);if(d<nd){nd=d;best={p:q,k:'near'}}}}
+  return best}
+
+/* ---------- drawing ---------- */
+let need=false;const req=()=>{if(!need){need=true;requestAnimationFrame(draw)}};
+function pathEnt(e,g=ctx){g.beginPath();if(e.t==='poly'){const p=e.pts;g.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);if(e.closed)g.closePath()}else if(e.t==='circ')g.arc(e.c[0],e.c[1],e.r,0,Math.PI*2)}
+function tri(g,tip,dir,ar){g.beginPath();g.moveTo(tip[0],tip[1]);g.lineTo(tip[0]+dir[0]*ar-dir[1]*ar*.3,tip[1]+dir[1]*ar+dir[0]*ar*.3);g.lineTo(tip[0]+dir[0]*ar+dir[1]*ar*.3,tip[1]+dir[1]*ar-dir[0]*ar*.3);g.closePath();g.fill()}
+function ctext(g,s,p,h,rot){g.save();g.translate(p[0],p[1]);g.rotate(-rot*Math.PI/180);g.font=`${h}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(s,0,0);g.restore()}
+const readable=a=>{a=nA(a);return a>90&&a<=270?a-180:a};
+function drawEnt(e,col,lw,g=ctx){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=lw;
+  if(e.t==='text'){g.save();g.translate(e.p[0],e.p[1]);g.rotate(-(e.rot||0)*Math.PI/180);g.font=`${e.h}px ${FONT}`;g.textAlign=e.al==='c'?'center':e.al==='r'?'right':'left';g.textBaseline='alphabetic';String(e.s).split('\n').forEach((l,i)=>g.fillText(l,0,i*e.h*1.4));g.restore();return}
+  if(e.t==='ldim'){const G=dimG(e),gap=e.h*.25,ex=e.h*.5;g.beginPath();
+    g.moveTo(e.a[0]+G.n[0]*G.s*gap,e.a[1]+G.n[1]*G.s*gap);g.lineTo(G.A[0]+G.n[0]*G.s*ex,G.A[1]+G.n[1]*G.s*ex);
+    g.moveTo(e.b[0]+G.n[0]*G.s*gap,e.b[1]+G.n[1]*G.s*gap);g.lineTo(G.B[0]+G.n[0]*G.s*ex,G.B[1]+G.n[1]*G.s*ex);
+    g.moveTo(G.A[0],G.A[1]);g.lineTo(G.B[0],G.B[1]);g.stroke();
+    const ar=Math.min(e.h*.9,G.L/3);tri(g,G.A,G.u,ar);tri(g,G.B,[-G.u[0],-G.u[1]],ar);
+    ctext(g,dimStr(e),dimTP(e),e.h,readable(ang(e.a,e.b)));return}
+  if(e.t==='adim'){const sw=sweep(e);g.beginPath();g.arc(e.c[0],e.c[1],e.r,-e.a1*Math.PI/180,-e.a2*Math.PI/180,true);g.stroke();
+    const ar=Math.min(e.h*.9,e.r*sw*Math.PI/180/3),r1=e.a1*Math.PI/180,r2=e.a2*Math.PI/180;
+    tri(g,polar(e.c,e.r,e.a1),[-Math.sin(r1),-Math.cos(r1)],ar);tri(g,polar(e.c,e.r,e.a2),[Math.sin(r2),Math.cos(r2)],ar);
+    ctext(g,dimStr(e),adTP(e),e.h,0);return}
+  pathEnt(e,g);if(e.fill)g.fill();g.stroke();
+  if(e.t==='poly'&&e.pts.length===1)g.fillRect(e.pts[0][0]-lw*2,e.pts[0][1]-lw*2,lw*4,lw*4)}
+function draw(){need=false;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#14171c';ctx.fillRect(0,0,W,H);
+  const z=view.z;ctx.setTransform(dpr*z,0,0,dpr*z,dpr*view.x,dpr*view.y);
+  if(st.imgOn)for(const m of imgs()){const C=IMC[m.id];if(!m.vis||!C)continue;ctx.save();ctx.translate(m.tx,m.ty);ctx.rotate(-m.rot*Math.PI/180);ctx.scale(m.s,m.s);ctx.globalAlpha=m.op;ctx.imageSmoothingEnabled=z*m.s<3;ctx.drawImage(C.cv,0,0);ctx.restore()}ctx.globalAlpha=1;
+  const lw=1.7/z;ctx.lineJoin='round';ctx.lineCap='round';
+  for(const e of st.ents){const L=lay(e.l);if(!L||!L.vis)continue;drawEnt(e,e.col||L.color,lw)}
+  ctx.globalAlpha=.55;for(const id of sel){const e=ent(id);if(!e)continue;ctx.strokeStyle='#5fb0ff';
+    if(e.t==='poly'||e.t==='circ'){ctx.lineWidth=lw*3.5;pathEnt(e);ctx.stroke()}else{ctx.lineWidth=lw;const b=e.t==='text'?textBox(e):entPts(e);ctx.beginPath();b.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));if(e.t==='text')ctx.closePath();ctx.lineWidth=lw*3;ctx.stroke()}}ctx.globalAlpha=1;
+  for(const k of ['e','pe']){const e=T[k]&&ent(T[k]);if(e){ctx.strokeStyle='#ffe14d';ctx.lineWidth=lw*3;ctx.globalAlpha=.6;pathEnt(e);ctx.stroke();ctx.globalAlpha=1}}
+  if(T.seg){ctx.strokeStyle='#ffe14d';ctx.lineWidth=lw*3.5;ctx.beginPath();ctx.moveTo(T.seg.a[0],T.seg.a[1]);ctx.lineTo(T.seg.b[0],T.seg.b[1]);ctx.stroke()}
+  if(T.s2&&T.s2.a){ctx.beginPath();ctx.moveTo(T.s2.a[0],T.s2.a[1]);ctx.lineTo(T.s2.b[0],T.s2.b[1]);ctx.stroke()}
+  for(const id of selImg){const m=imgs().find(x=>x.id===id);if(!m)continue;const c=corners(m);ctx.save();ctx.setLineDash([8/z,5/z]);ctx.strokeStyle='#5fb0ff';ctx.lineWidth=lw*2;ctx.beginPath();c.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.stroke();ctx.restore()}
+  if(liveBox){const [a,b]=liveBox;ctx.save();ctx.strokeStyle=b[0]>=a[0]?'#5fb0ff':'#39e07a';ctx.fillStyle=b[0]>=a[0]?'rgba(95,176,255,.12)':'rgba(57,224,122,.12)';ctx.lineWidth=1.5/z;if(b[0]<a[0])ctx.setLineDash([6/z,4/z]);ctx.fillRect(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]));ctx.strokeRect(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]));ctx.restore()}
+  if(tool==='print'&&inp.prM==='win'&&T.w1){const b=T.w2||cursor;if(b){ctx.save();ctx.strokeStyle='#39e07a';ctx.fillStyle='rgba(57,224,122,.10)';ctx.lineWidth=2/z;ctx.fillRect(Math.min(T.w1[0],b[0]),Math.min(T.w1[1],b[1]),Math.abs(b[0]-T.w1[0]),Math.abs(b[1]-T.w1[1]));ctx.strokeRect(Math.min(T.w1[0],b[0]),Math.min(T.w1[1],b[1]),Math.abs(b[0]-T.w1[0]),Math.abs(b[1]-T.w1[1]));ctx.restore()}}
+  if(tool==='print'){const g=prGeom();if(g){ctx.save();ctx.strokeStyle='#ffe14d';ctx.lineWidth=2/z;ctx.setLineDash([10/z,6/z]);ctx.strokeRect(g.x0,g.y0,g.fw,g.fh);ctx.restore()}}
+  preview(lw);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.font=`12px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';
+  const lbl=(a,b,txt)=>{const A=w2s(a),B=w2s(b);if(!txt&&Math.hypot(B[0]-A[0],B[1]-A[1])<46)return;const t=txt||ftT(dist(a,b)),mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;const w=ctx.measureText(t).width+8;ctx.fillStyle='rgba(10,12,16,.8)';ctx.fillRect(mx-w/2,my-9,w,18);ctx.fillStyle='#fff';ctx.fillText(t,mx,my)};
+  if(st.showLen){for(const e of st.ents){if(e.t!=='poly'||!visE(e))continue;for(const [a,b] of segs(e))lbl(a,b)}}
+  if(sel.size===1){const e=ent([...sel][0]);if(e&&e.t==='poly'){e.pts.forEach((q,i)=>{const s=w2s(q);ctx.fillStyle=T.vi===i?'#ffe14d':'#5fb0ff';const r=T.vi===i?6:4;ctx.fillRect(s[0]-r,s[1]-r,r*2,r*2)})}}
+  const last=T.pts&&T.pts.length?T.pts[T.pts.length-1]:null;
+  if(last&&cursor&&dist(last,cursor)>0&&['line','poly','meas'].includes(tool))lbl(last,cursor);
+  if(tool==='meas'&&inp.mM==='d'&&T.a&&T.b)lbl(T.a,T.b);else if(tool==='meas'&&inp.mM==='d'&&T.a&&cursor)lbl(T.a,cursor);
+  if(tool==='calib'&&T.a)lbl(T.a,T.b||cursor||T.a);
+  if(tool==='meas'&&inp.mM==='p'&&T.foot)lbl(T.foot,T.q);
+  if(snapHit){const s=w2s(snapHit.p);ctx.strokeStyle='#39e07a';ctx.lineWidth=2;if(snapHit.k==='int'){ctx.beginPath();ctx.moveTo(s[0]-7,s[1]-7);ctx.lineTo(s[0]+7,s[1]+7);ctx.moveTo(s[0]+7,s[1]-7);ctx.lineTo(s[0]-7,s[1]+7);ctx.stroke()}else if(snapHit.k==='mid'){ctx.beginPath();ctx.moveTo(s[0],s[1]-8);ctx.lineTo(s[0]+8,s[1]+6);ctx.lineTo(s[0]-8,s[1]+6);ctx.closePath();ctx.stroke()}else if(snapHit.k==='cen'||snapHit.k==='qd'){ctx.beginPath();ctx.arc(s[0],s[1],7,0,7);ctx.stroke()}else ctx.strokeRect(s[0]-7,s[1]-7,14,14);ctx.fillStyle='#39e07a';ctx.font=`11px ${FONT}`;ctx.fillText(SNK[snapHit.k]||'',s[0],s[1]+18)}
+  if(crossOn&&cross){ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cross[0],0);ctx.lineTo(cross[0],H);ctx.moveTo(0,cross[1]);ctx.lineTo(W,cross[1]);ctx.stroke();ctx.strokeStyle='#ff4d4d';ctx.strokeRect(cross[0]-6,cross[1]-6,12,12)}
+  if(!imgs().length&&!st.ents.length){ctx.fillStyle='#a3adbb';ctx.font=`15px ${FONT}`;ctx.fillText('উপরের ইমেজ বোতাম চেপে মৌজা ম্যাপ আপলোড করুন',W/2,H/2-12);ctx.fillText('অথবা নিচের টুল দিয়ে সরাসরি আঁকা শুরু করুন',W/2,H/2+14);ctx.font=`12px ${FONT}`;ctx.fillStyle='#6f7a88';ctx.fillText('নকশা ক্যাড · নির্মাতা: মোঃ তাওকীর আহমেদ, সার্ভেয়ার, পীরগঞ্জ, রংপুর',W/2,H/2+48)}
+  const c=cursor;$('stat').textContent=(c?`X ${f2(ft(c[0]))}  Y ${f2(ft(-c[1]))} ফুট · `:'')+`জুম ${f2(z)}x`;
+}
+function adimFrom(pos){let rays,c;
+  if(inp.dM==='a2'){if(!T.s1||!T.s2)return null;c=inter(T.s1.a,T.s1.b,T.s2.a,T.s2.b);if(!c)return null;const a=ang(T.s1.a,T.s1.b),b=ang(T.s2.a,T.s2.b);rays=[a,a+180,b,b+180]}
+  else{if(!T.c||!T.p1||!T.p2)return null;c=T.c;rays=[ang(c,T.p1),ang(c,T.p2)]}
+  rays=rays.map(nA).sort((x,y)=>x-y);const th=nA(ang(c,pos));let a1=rays[rays.length-1],a2=rays[0];
+  for(let i=0;i<rays.length-1;i++)if(th>=rays[i]&&th<rays[i+1]){a1=rays[i];a2=rays[i+1]}
+  const r=Math.max(dist(c,pos),1e-6);return {t:'adim',c,a1,a2,r,h:num(inp.dH)/st.ftpp||14/view.z}}
+function ldimFrom(pos){if(!T.a||!T.b||dist(T.a,T.b)<1e-9)return null;const e={t:'ldim',a:T.a,b:T.b,o:0,h:num(inp.dH)/st.ftpp||14/view.z};const G=dimG(e);e.o=(pos[0]-T.a[0])*G.n[0]+(pos[1]-T.a[1])*G.n[1];if(Math.abs(e.o)<1e-6)e.o=e.h;return e}
+function preview(lw){const c=cursor;ctx.save();const dash=[6/view.z,4/view.z];ctx.setLineDash(dash);ctx.strokeStyle='#ffffff';ctx.lineWidth=1.3/view.z;
+  const ln=(a,b)=>{ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()};
+  const dot=(p,col='#ffe14d')=>{ctx.fillStyle=col;ctx.fillRect(p[0]-4/view.z,p[1]-4/view.z,8/view.z,8/view.z)};
+  const col=(lay(st.cur)||{}).color||'#fff';
+  if((tool==='poly'||(tool==='meas'&&inp.mM==='a'))&&T.pts.length){ctx.setLineDash([]);ctx.strokeStyle=tool==='poly'?col:'#ffe14d';ctx.lineWidth=lw;ctx.beginPath();T.pts.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));if(tool==='meas'&&T.pts.length>2){ctx.closePath();ctx.fillStyle='rgba(255,225,77,.15)';ctx.fill()}ctx.stroke();ctx.setLineDash(dash);ctx.strokeStyle='#fff';ctx.lineWidth=1.3/view.z}
+  if(['line','poly','meas'].includes(tool)&&T.pts.length){const l=T.pts[T.pts.length-1];dot(l,'#fff');if(c)ln(l,c)}
+  if(tool==='rect'&&T.a&&c)ctx.strokeRect(Math.min(T.a[0],c[0]),Math.min(T.a[1],c[1]),Math.abs(c[0]-T.a[0]),Math.abs(c[1]-T.a[1]));
+  if(tool==='circ'&&T.c){dot(T.c,'#fff');if(c){ctx.beginPath();ctx.arc(T.c[0],T.c[1],dist(T.c,c),0,7);ctx.stroke();ln(T.c,c)}}
+  if(tool==='calib'&&T.a){if(T.b){ctx.strokeStyle='#ffe14d';ln(T.a,T.b)}else if(c)ln(T.a,c)}
+  if(tool==='meas'&&inp.mM==='d'&&T.a){if(T.b){ctx.strokeStyle='#ffe14d';ln(T.a,T.b)}else if(c)ln(T.a,c)}
+  if(tool==='meas'&&inp.mM==='p'&&T.foot){ctx.strokeStyle='#ffe14d';ln(T.foot,T.q);dot(T.foot)}
+  if(tool==='text'&&T.p)dot(T.p);
+  if((T.box&&T.b1)||(tool==='erase'&&inp.eM==='box')){if(T.b1&&c){ctx.strokeStyle=c[0]>=T.b1[0]?'#5fb0ff':'#39e07a';if(c[0]<T.b1[0])ctx.setLineDash([3/view.z,3/view.z]);else ctx.setLineDash([]);ctx.strokeRect(Math.min(T.b1[0],c[0]),Math.min(T.b1[1],c[1]),Math.abs(c[0]-T.b1[0]),Math.abs(c[1]-T.b1[1]));ctx.setLineDash(dash)}}
+  if(tool==='sel'&&T.box&&T.b1&&c){ctx.strokeStyle=c[0]>=T.b1[0]?'#5fb0ff':'#39e07a';ctx.strokeRect(Math.min(T.b1[0],c[0]),Math.min(T.b1[1],c[1]),Math.abs(c[0]-T.b1[0]),Math.abs(c[1]-T.b1[1]))}
+  if(tool==='sel'&&T.vi!=null&&c){const e=ent([...sel][0]);if(e&&e.pts){const n=e.pts.length,i=T.vi;if(i>0||e.closed)ln(e.pts[(i-1+n)%n],c);if(i<n-1||e.closed)ln(e.pts[(i+1)%n],c)}}
+  if(tool==='dim'){ctx.setLineDash([]);if(T.a)dot(T.a);if(T.b)dot(T.b);if(T.c)dot(T.c);if(T.p1)dot(T.p1);if(T.p2)dot(T.p2);
+    if(c){let g=null;if((inp.dM==='lin'||inp.dM==='seg')&&T.a&&T.b)g=ldimFrom(c);else if(inp.dM==='lin'&&T.a&&!T.b){ctx.setLineDash(dash);ln(T.a,c)}else if(inp.dM==='a2'||inp.dM==='a3'){g=adimFrom(c);if(!g&&inp.dM==='a3'&&T.c&&!T.p2){ctx.setLineDash(dash);ln(T.c,c)}}
+      if(g){ctx.globalAlpha=.75;drawEnt(g,'#9fd0ff',lw);ctx.globalAlpha=1}}}
+  if(['move','copy','rot','scale'].includes(tool)&&T.b){dot(T.b);
+    if(c&&dist(c,T.b)>0){let fn=null,rd=0,k=1;
+      if(T.step==='dest'){const dx=c[0]-T.b[0],dy=c[1]-T.b[1];fn=p=>[p[0]+dx,p[1]+dy];ln(T.b,c)}
+      else if(T.step==='ang'){rd=ang(T.b,c);fn=p=>rotP(p,T.b,rd);ln(T.b,c)}
+      else if(T.step==='new'){rd=ang(T.b,c)-T.ref;fn=p=>rotP(p,T.b,rd);ln(T.b,c)}
+      else if(T.step==='r2')ln(T.r1,c);
+      if(fn){ctx.setLineDash([]);ctx.globalAlpha=.7;for(const id of sel){const e=ent(id);if(e)drawEnt(xf(e,fn,rd,k),'#9fd0ff',lw)}ctx.globalAlpha=1}}}
+  if(tool==='align'){const pair=(a,b,n)=>{if(!a)return;ctx.save();ctx.setLineDash([]);ctx.strokeStyle='#ffe14d';ctx.lineWidth=2/view.z;if(b){ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
+      dot(a,'#ff6b6b');if(b)dot(b,'#39e07a');ctx.fillStyle='#fff';ctx.font=`${13/view.z}px ${FONT}`;ctx.fillText(bn(n),a[0]+6/view.z,a[1]-6/view.z);if(b)ctx.fillText(bn(n)+"'",b[0]+6/view.z,b[1]-6/view.z);ctx.restore()};
+    pair(T.s1,T.d1||(T.step==='d1'?c:null),1);pair(T.s2,T.d2||(T.step==='d2'?c:null),2);
+    const ghost=(S,col)=>{ctx.save();ctx.setLineDash([]);ctx.globalAlpha=.75;for(const id of sel){const e=ent(id);if(e)drawEnt(xf(e,S.fn,S.th,S.k),col,lw)}ctx.restore()};
+    if(T.step==='d2'&&c&&T.d1){const S=sim(T.s1,T.d1,T.s2,c,false);if(S)ghost(S,'#9fd0ff')}
+    if(T.step==='ask'){const A=sim(T.s1,T.d1,T.s2,T.d2,false),B=sim(T.s1,T.d1,T.s2,T.d2,true);if(A)ghost(A,'#9fd0ff');if(B)ghost(B,'#39e07a')}
+    if(T.step==='d1'&&c&&T.s1){const dx=c[0]-T.s1[0],dy=c[1]-T.s1[1];ghost({fn:q=>[q[0]+dx,q[1]+dy],th:0,k:1},'#9fd0ff')}}
+  if(tool==='div'&&T.cut){ctx.setLineDash([]);ctx.strokeStyle='#ffe14d';ctx.lineWidth=lw*1.5;ln(T.cut[0],T.cut[1])}
+  ctx.restore()}
+
+function resize(){const r=cv.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2.5);W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);if(crossOn&&!cross)cross=[W/2,H/2];req()}
+const ro=new ResizeObserver(resize);ro.observe(cv);
+
+/* ---------- pointer input ---------- */
+const P=new Map();let G=null;
+function lp(e){const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const p=lp(e);P.set(e.pointerId,p);
+  if(P.size===1){G={s:p,l:p,moved:false,multi:false,mouse:e.pointerType==='mouse',btn:e.button};
+    if(tool==='sel'&&!crossOn&&!T.box&&!T.imgPick){const w=s2w(p[0],p[1]);const one=sel.size===1?ent([...sel][0]):null;
+      const vi=one&&one.t==='poly'?one.pts.findIndex(q=>dist(q,w)<=16/view.z):-1;
+      if(vi>=0)G.grip={e:one,i:vi};
+      else if(G.mouse){if(e.button===0)G.boxNow=true}
+      else G.lpT=setTimeout(()=>{if(G&&!G.moved&&!G.multi){G.box=true;liveBox=[s2w(G.s[0],G.s[1]),s2w(G.s[0],G.s[1])];try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}req()}},450)}}
+  else if(P.size===2&&G){clearTimeout(G.lpT);if(G.box){G.box=false;liveBox=null}const [a,b]=[...P.values()];G.multi=true;G.moved=true;G.pd=Math.hypot(a[0]-b[0],a[1]-b[1]);G.pm=[(a[0]+b[0])/2,(a[1]+b[1])/2];G.pz=view.z;G.pw=s2w(G.pm[0],G.pm[1])}});
+cv.addEventListener('pointermove',e=>{const p=lp(e);
+  if(!P.has(e.pointerId)){if(e.pointerType==='mouse'&&!crossOn){const w=s2w(p[0],p[1]);snapHit=useSnap()?doSnap(w):null;cursor=snapHit?snapHit.p:w;req()}return}
+  P.set(e.pointerId,p);if(!G)return;
+  if(P.size>=2&&G.pd){const [a,b]=[...P.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];view.z=Math.max(1e-4,Math.min(G.pz*d/G.pd,400));view.x=m[0]-G.pw[0]*view.z;view.y=m[1]-G.pw[1]*view.z;req();return}
+  const dx=p[0]-G.l[0],dy=p[1]-G.l[1];G.l=p;
+  if(!G.moved&&Math.hypot(p[0]-G.s[0],p[1]-G.s[1])>(G.grip?4:8)){G.moved=true;clearTimeout(G.lpT);if(G.boxNow&&!G.multi){G.box=true;liveBox=[s2w(G.s[0],G.s[1]),s2w(G.s[0],G.s[1])]}}
+  if(G.grip&&G.moved&&!G.multi){const e=G.grip.e,i=G.grip.i;if(!G.gp){push();G.gp=1}e.pts[i]=[NaN,NaN];const w=s2w(p[0],p[1]);const sn=doSnap(w);e.pts[i]=sn?sn.p:w;snapHit=sn;cursor=e.pts[i];req();return}
+  if(G.box){liveBox[1]=s2w(p[0],p[1]);cursor=liveBox[1];req();return}
+  if(G.moved&&!G.multi){if(crossOn&&!G.mouse){cross=[Math.max(0,Math.min(W,cross[0]+dx)),Math.max(0,Math.min(H,cross[1]+dy))];updCross()}else{view.x+=dx;view.y+=dy}req()}});
+function endP(e){if(!P.has(e.pointerId))return;P.delete(e.pointerId);
+  if(P.size===0&&G){clearTimeout(G.lpT);
+    if(G.box){const b=liveBox;liveBox=null;if(b&&Math.hypot(b[1][0]-b[0][0],b[1][1]-b[0][1])*view.z>6){selBox(b[0],b[1]).forEach(i=>sel.add(i));T.vi=null}G=null;ui();req();return}
+    if(G.grip&&G.moved){save();snapHit=null;G=null;ui();req();return}
+  if(!G.moved&&!G.multi){if(crossOn&&!G.mouse){cross=G.s.slice();updCross();req()}else tapAt(G.s[0],G.s[1])}if(G.moved)save();G=null}
+  else if(P.size===1&&G){G.pd=0;G.l=[...P.values()][0]}}
+cv.addEventListener('pointerup',endP);cv.addEventListener('pointercancel',endP);
+cv.addEventListener('wheel',e=>{e.preventDefault();const p=lp(e);zoomAt(p[0],p[1],Math.exp(-e.deltaY*.0015));save()},{passive:false});
+function useSnap(){if(['trace','plab','div','off','box','print','page'].includes(tool))return false;if(tool==='sel')return T.vi!=null;if(tool==='erase')return false;if(T.step==='pick')return false;if(tool==='dim'&&(inp.dM==='seg'&&!T.a||inp.dM==='a2'&&!T.s2))return false;if(tool==='meas'&&inp.mM==='p'&&!T.seg)return false;return true}
+function updCross(){const w=s2w(cross[0],cross[1]);snapHit=useSnap()?doSnap(w):null;cursor=snapHit?snapHit.p:w}
+function tapAt(sx,sy){const raw=s2w(sx,sy);const sn=useSnap()?doSnap(raw):null;snapHit=sn;handleTap(sn?sn.p:raw,raw)}
+$('bPt').addEventListener('click',()=>{if(!cross)return;const raw=s2w(cross[0],cross[1]);const sn=useSnap()?doSnap(raw):null;handleTap(sn?sn.p:raw,raw)});
+
+/* ---------- tools ---------- */
+const IC={
+sel:'<path d="M5 3l13 8-6 1.5L9 19z"/>',
+line:'<path d="M5 19L19 5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/>',
+poly:'<path d="M3 18l5-9 6 5 7-10"/>',
+trace:'<path d="M3 18c3-7 6 1 9-5s5-6 9-8"/><circle cx="12" cy="13" r="2.2"/>',
+dim:'<path d="M4 7v10M20 7v10M4 12h16"/><path d="M7 10l-3 2 3 2M17 10l3 2-3 2"/>',
+meas:'<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',
+plab:'<path d="M3 5h11l5 7-5 7H3z"/><path d="M7 12h5"/>',
+div:'<rect x="4" y="4" width="16" height="16"/><path d="M11 4v16" stroke-dasharray="3 2"/>',
+text:'<path d="M5 6h14M12 6v13"/>',
+circ:'<circle cx="12" cy="12" r="8"/><path d="M12 12h8"/>',
+rect:'<rect x="4" y="6" width="16" height="12"/>',
+erase:'<path d="M7 7l10 10M17 7L7 17"/>',
+off:'<path d="M4 15L15 4"/><path d="M9 20L20 9" stroke-dasharray="3 3"/>',
+rot:'<path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v5h-5"/>',
+move:'<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',
+copy:'<rect x="8" y="8" width="12" height="12" rx="1"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/>',
+scale:'<rect x="3" y="11" width="10" height="10"/><path d="M13 11L21 3M15 3h6v6"/>',
+box:'<rect x="5" y="6" width="14" height="12" transform="rotate(-12 12 12)"/><path d="M3 20l3-2M18 4l3-1"/>',
+page:'<rect x="4" y="3" width="16" height="18" rx="1"/><rect x="7" y="6" width="10" height="12"/><path d="M11 15h6"/>',
+print:'<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1"/><path d="M6 14h12v7H6z"/>',
+align:'<circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M6.5 16.5l11-9"/><path d="M4 9V4h5M20 15v5h-5"/>'};
+const TOOLS=[['sel','নির্বাচন'],['page','পেজ'],['trace','অটো ট্রেস'],['poly','পলিলাইন'],['box','বক্স'],['dim','ডাইমেনশন'],['meas','মাপ'],['erase','মুছুন/কাটুন'],['plab','দাগ লেবেল'],['div','জমি ভাগ'],['text','লেখা'],['circ','বৃত্ত'],['rect','আয়ত'],['off','অফসেট'],['rot','রোটেট'],['move','সরাও'],['copy','কপি'],['scale','স্কেল'],['align','মেলাও'],['print','প্রিন্ট']];
+const NEEDSEL=['move','copy','rot','scale','align'];
+const selN=()=>sel.size+selImg.size;
+const grpOf=e=>e&&e.g?st.ents.filter(x=>x.g===e.g&&editE(x)).map(x=>x.id):e?[e.id]:[];
+function togglePick(e){const ids=grpOf(e);if(sel.has(e.id))ids.forEach(i=>sel.delete(i));else ids.forEach(i=>sel.add(i))}
+function renderTools(){$('bSel').classList.toggle('on',tool==='sel');$('tb').innerHTML=TOOLS.map(([k,n])=>`<button class="t${tool===k?' on':''}" data-t="${k}"><svg class="i" viewBox="0 0 24 24">${IC[k]}</svg>${n}</button>`).join('')}
+$('tb').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTool(b.dataset.t)});
+const defH=()=>String(Math.max(.1,Math.round(16/view.z*st.ftpp*10)/10));
+function setTool(n){tool=n;T={pts:[]};snapHit=null;
+  if(NEEDSEL.includes(n))T.step=selN()?(n==='align'?'s1':'base'):'pick';
+  if(n==='off')T.step='obj';if(n==='div')T.step='obj';if(n==='print')T.pc=s2w(W/2,H/2);
+  if(!inp.hU){inp.tH=defH();inp.dH=defH();inp.plH=defH()}
+  if(!['sel',...NEEDSEL].includes(n)){sel.clear();selImg.clear()}
+  renderTools();ui();req()}
+
+const btn=(a,t,c='')=>`<button class="b ${c}" data-a="${a}">${t}</button>`;
+const fld=(id,l,d='',w)=>`<label class="f">${l}<input id="${id}" inputmode="decimal" autocomplete="off" value="${esc(inp[id]??d)}"${w?` style="width:${w}px"`:''}></label>`;
+const chk=(id,l)=>`<label class="ck"><input type="checkbox" id="${id}"${inp[id]?' checked':''}> ${l}</label>`;
+const chips=(k,opts)=>`<div class="seg">${opts.map(([v,t])=>`<button class="b${inp[k]===v?' on':''}" data-a="set:${k}:${v}">${t}</button>`).join('')}</div>`;
+let enterA=null;
+function ui(){let p='',s='',b='',top='';enterA=null;
+  const lenAng=(a)=>{enterA=a;return fld('L','দৈর্ঘ্য (ফুট)')+fld('A','কোণ (°)','',96)+btn(a,'বসাও','p')+chk('rel','আগের দিকের সাপেক্ষে')};
+  switch(tool){
+  case 'sel':{
+    if(T.box){p=T.b1?'বক্সের বিপরীত কোণায় ট্যাপ করুন (ডানে টানলে পুরো ভিতরেরগুলো, বামে টানলে ছোঁয়াগুলোও)':'বক্সের এক কোণায় ট্যাপ করুন';b=btn('boxX','বাতিল');break}
+    if(T.imgPick){p='যে ইমেজ বাছাই করবেন তার উপর ট্যাপ করুন';b=btn('imgPickX','বাতিল');break}
+    if(!sel.size&&selImg.size){p=`${bn(selImg.size)}টি ইমেজ বাছাই করা — এখন বসানোর টুল বেছে নিন`;b=btn('goMove','সরাও','p')+btn('goRot','রোটেট')+btn('goScale','স্কেল')+btn('goAlign','মেলাও (২ বিন্দু)')+btn('clr','বাতিল');s='<div class="info">ইমেজের সাথে নির্বাচিত আঁকাও একসাথে সরবে/ঘুরবে। আঁকা বাছাই করতে তার উপর ট্যাপ করুন।</div>';break}
+    if(!sel.size){p='ট্যাপ করে নির্বাচন করুন · চেপে ধরে টানলে বক্স নির্বাচন';b=btn('box','বক্স নির্বাচন','p')+btn('selAll','সব')+btn('selLay','চালু লেয়ারের সব')+(imgs().length?btn('imgPick','ইমেজ বাছাই'):'');s='<div class="info">অটোক্যাডের মত: আঙুল চেপে ধরে (আধা সেকেন্ড) টানুন — ডানে টানলে পুরো ভিতরেরগুলো, বামে টানলে ছোঁয়াগুলোও বাছাই হবে। বাছাই করা লাইনের কোণার চৌকো বিন্দু চেপে টেনে সরানো যায়।</div>';break}
+    const es=[...sel].map(ent).filter(Boolean);p=`${bn(sel.size)}টি নির্বাচিত`;
+    const gs=new Set(es.map(e=>e.g).filter(Boolean));const pg=es.find(e=>e.pg);
+    if(gs.size===1&&es.every(e=>e.g)){p=pg?`পেজ ${pg.pg.paper} বাছাই করা (পুরো অবজেক্ট)`:'একটি গ্রুপ (অবজেক্ট) বাছাই করা';
+      b=btn('goMove','সরাও','p')+btn('goCopy','কপি')+btn('goRot','রোটেট')+(pg?btn('pgPrint','এই পেজ প্রিন্ট','p'):'')+btn('onlyHit','শুধু ট্যাপ করা অংশ')+btn('ungroup','গ্রুপ ভাঙো')+btn('del','মুছুন','bad')+btn('clr','বাতিল');
+      s=pg?`<div class="info">স্কেল ১″ = ${f2(pg.pg.ftIn)} ফুট · ভিতরের মাপ ${f2(pg.pg.iw)} × ${f2(pg.pg.ih)} ফুট<br>নকশা পেজের ভিতরে আনতে: নকশা বাছাই করে “কপি” বা “সরাও” দিয়ে ফ্রেমের ভিতরে বসান। পেজের লেখা বদলাতে লেখাটায় ট্যাপ করে “শুধু ট্যাপ করা অংশ” চাপুন।</div>`:'';break}
+    if(es.length===1){const e=es[0];
+      if(e.t==='poly'){
+        if(T.vi!=null){p=`বিন্দু ${bn(T.vi+1)} বাছাই — নতুন জায়গায় ট্যাপ করুন`;enterA='vXY';top=`<div class="row">${fld('vL','দৈর্ঘ্য (ফুট)')}${fld('vA','কোণ (°)','',96)}${btn('vXY','আগের বিন্দু থেকে বসাও')}</div>`;b=btn('vDel','এই বিন্দু মুছুন','bad')+btn('vX','বাতিল');break}
+        if(T.ins){p='পলিলাইনের যেখানে নতুন বিন্দু চান সেখানে ট্যাপ করুন';b=btn('insX','বাতিল');break}
+        s=`<div class="info">${e.closed?'বন্ধ':'খোলা'} পলিলাইন · ${bn(e.pts.length)} বিন্দু · ${e.closed?'পরিসীমা':'দৈর্ঘ্য'}: <b>${lenT(plen(e))}</b>${e.closed&&e.pts.length>2?'<br>ক্ষেত্রফল: '+areaT(parea(e.pts)):''}<br>কোণার চৌকো বিন্দুতে ট্যাপ করলে বিন্দু সরানো/মোছা যাবে।</div>`}
+      if(e.t==='circ')s=`<div class="info">বৃত্ত · ব্যাসার্ধ <b>${ftT(e.r)}</b> · ব্যাস ${ftT(e.r*2)} · পরিধি ${ftT(2*Math.PI*e.r)}<br>ক্ষেত্রফল: ${areaT(Math.PI*e.r*e.r)}</div>`;
+      if(e.t==='ldim')s=`<div class="info">দৈর্ঘ্য ডাইমেনশন: <b>${ftIn(ft(dist(e.a,e.b)))}</b> = ${lenT(dist(e.a,e.b))} · দিক ${dms(ang(e.a,e.b))}</div>`;
+      if(e.t==='adim')s=`<div class="info">কৌণিক ডাইমেনশন: <b>${dms(sweep(e))}</b> (${f2(sweep(e))}°) · পরিপূরক ${dms(360-sweep(e))}</div>`;
+      if(e.t==='text'){s=`<div class="row" style="width:100%"><textarea id="txE">${esc(e.s)}</textarea></div><div class="row">${fld('txH','উচ্চতা (ফুট)',String(Math.round(ft(e.h)*100)/100))}${btn('txtSave','আপডেট','p')}</div>`}}
+    else{const tl=es.filter(e=>e.t==='poly').reduce((a,e)=>a+plen(e),0);const ta=es.filter(e=>e.t==='poly'&&e.closed).reduce((a,e)=>a+parea(e.pts),0);s=`<div class="info">মোট দৈর্ঘ্য: <b>${lenT(tl)}</b>${ta?'<br>মোট ক্ষেত্রফল: '+areaT(ta):''}</div>`}
+    const polys=es.filter(e=>e.t==='poly'),one=es.length===1?es[0]:null;
+    b=`<select id="mvL" aria-label="লেয়ার বদলাও"><option value="">লেয়ার বদলাও…</option>${st.layers.map(l=>`<option value="${l.id}">${esc(l.name)}</option>`).join('')}</select>`+btn('del','মুছুন','bad')
+      +(one&&one.t==='poly'?btn('ins','বিন্দু যোগ'):'')
+      +(polys.filter(e=>!e.closed).length>=2?btn('join','জোড়া লাগাও'):'')
+      +(one&&one.t==='poly'&&!one.closed&&one.pts.length>2?btn('closeP','বন্ধ করুন'):'')
+      +(one&&one.t==='poly'&&one.closed?btn('openP','খুলে দিন'):'')
+      +(polys.length&&polys.some(e=>e.pts.length>2)?btn('expl','টুকরো করুন'):'')
+      +(one&&one.t==='poly'&&one.closed&&one.pts.length>2?btn('dimAll','সব বাহুর মাপ বসাও'):'')
+      +(one&&one.t==='adim'?btn('flipA','উল্টো কোণ'):'')
+      +btn('box','বক্স')+btn('clr','বাতিল');
+    break}
+  case 'line':p=T.pts.length?'পরের বিন্দুতে ট্যাপ করুন, অথবা দৈর্ঘ্য ও কোণ লিখুন':'লাইনের প্রথম বিন্দুতে ট্যাপ করুন';b=lenAng('addLP')+(T.pts.length?btn('fin','শেষ'):'');break;
+  case 'poly':p=T.pts.length?`${bn(T.pts.length)}টি বিন্দু · পরের বিন্দু দিন বা দৈর্ঘ্য/কোণ লিখুন`:'পলিলাইনের প্রথম বিন্দুতে ট্যাপ করুন';b=lenAng('addLP')+(T.pts.length>1?btn('fin','শেষ','p')+btn('closeF','বন্ধ করুন'):'')+(T.pts.length?btn('back','শেষ বিন্দু বাদ'):'');break;
+  case 'rect':p=T.a?'বিপরীত কোণায় ট্যাপ করুন, অথবা মাপ লিখুন':'আয়তের এক কোণায় ট্যাপ করুন';if(T.a){enterA='rectN';b=fld('rW','প্রস্থ (ফুট)')+fld('rH','উচ্চতা (ফুট)')+btn('rectN','বসাও','p')}break;
+  case 'circ':p=T.c?'বৃত্তের পরিধিতে ট্যাপ করুন, অথবা ব্যাসার্ধ লিখুন':'বৃত্তের কেন্দ্রে ট্যাপ করুন';if(T.c){enterA='circN';b=fld('cR','ব্যাসার্ধ (ফুট)')+chk('cD','এটা ব্যাস')+btn('circN','বসাও','p')}break;
+  case 'text':p=T.p?'লেখাটি লিখুন (বাংলা/ইংরেজি)':'যেখানে লেখা বসাবেন সেখানে ট্যাপ করুন';if(T.p){s=`<div class="row" style="width:100%"><textarea id="tx" placeholder="যেমন: মৌজা রঘুনাথগঞ্জ">${esc(inp.tx||'')}</textarea></div>`;b=fld('tH','উচ্চতা (ফুট)')+fld('tR','কোণ (°)','0',84)+btn('txtPut','বসাও','p')}break;
+  case 'trace':{top=chips('tM',[['plot','প্লট (ভিতরে ট্যাপ)'],['line','লাইন (দাগে ট্যাপ)']]);
+    const pl=inp.tM==='plot';
+    p=!imgs().length?'আগে উপরের ইমেজ বোতাম থেকে ম্যাপ আপলোড করুন':pl?'যে দাগ/প্লট চান তার ভিতরের সাদা জায়গায় ট্যাপ করুন':'ইমেজের কালো দাগের উপর ট্যাপ করুন';
+    b=`<label class="f">কালোর সীমা: <span id="thV">${bn(inp.tTh)}</span><input type="range" id="tTh" min="30" max="230" value="${esc(inp.tTh)}"></label>`
+     +(pl?`<label class="f">ফাঁক বন্ধ: <span id="tgV">${bn(inp.tG)}</span><input type="range" id="tG" min="0" max="8" value="${esc(inp.tG)}"></label>`:'')
+     +(pl?`<label class="f">বাঁক ধরা ⟵ ⟶ সোজা<input type="range" id="tB" min="0.3" max="3" step="0.1" value="${esc(inp.tB)}"></label>`:`<label class="f">মসৃণতা<input type="range" id="tS" min="0.4" max="5" step="0.1" value="${esc(inp.tS)}"></label>`)
+     +(pl?chk('tL','ক্ষেত্রফল লেখা বসাও')+(inp.tL?chk('uSh','শতক')+chk('uAc','একর'):''):chk('tJ','মোড়ে থামো')+chk('tA','আগেরটার সাথে জুড়ো')+btn('newTr','নতুন রেখা শুরু'));
+    s=pl?`<div class="info">কালো দাগের মাঝ বরাবর সীমানা আঁকবে; যেখানে আগে দাগ আছে সেখানে নতুন দাগ পড়বে না। দাগ বাঁকা হলে স্লাইডার বামে সরান। সীমানা ভেঙে বাইরে চলে গেলে “ফাঁক বন্ধ” বাড়ান; সীমানা না ধরলে “কালোর সীমা” বাড়ান।</div>`:`<div class="info">দাগ না ধরলে “কালোর সীমা” বাড়ান; পাশের লেখা/ময়লা ধরলে কমান।</div>`;break}
+  case 'dim':{top=chips('dM',[['lin','দৈর্ঘ্য (২ বিন্দু)'],['seg','লাইনের দৈর্ঘ্য'],['a2','কোণ (২ লাইন)'],['a3','কোণ (৩ বিন্দু)']]);
+    const m=inp.dM;
+    if(m==='lin')p=!T.a?'প্রথম বিন্দুতে ট্যাপ করুন':!T.b?'দ্বিতীয় বিন্দুতে ট্যাপ করুন':'মাপের লাইন কোথায় বসবে ট্যাপ করুন';
+    if(m==='seg')p=!T.a?'যে লাইনের মাপ দেবেন তার উপর ট্যাপ করুন':'মাপের লাইন কোথায় বসবে ট্যাপ করুন';
+    if(m==='a2')p=!T.s1?'প্রথম লাইনে ট্যাপ করুন':!T.s2?'দ্বিতীয় লাইনে ট্যাপ করুন':'যে কোণটা চান তার ভিতরে ট্যাপ করুন (দূরত্ব = বৃত্তচাপের মাপ)';
+    if(m==='a3')p=!T.c?'কোণের শীর্ষবিন্দুতে ট্যাপ করুন':!T.p1?'প্রথম বাহুর উপর একটি বিন্দু দিন':!T.p2?'দ্বিতীয় বাহুর উপর একটি বিন্দু দিন':'যে কোণটা চান তার ভিতরে ট্যাপ করুন';
+    b=fld('dH','লেখার উচ্চতা (ফুট)')+(T.a||T.s1||T.c?btn('dimX','আবার শুরু'):'');break}
+  case 'meas':{top=chips('mM',[['d','দূরত্ব'],['a','ক্ষেত্রফল'],['p','লম্ব দূরত্ব']]);
+    if(inp.mM==='d'){p=!T.a?'মাপের প্রথম বিন্দুতে ট্যাপ করুন':!T.b?'দ্বিতীয় বিন্দুতে ট্যাপ করুন':'দূরত্ব';if(T.a&&T.b)s=`<div class="info">দূরত্ব: <b>${lenT(dist(T.a,T.b))}</b> · ${f2(ft(dist(T.a,T.b))*.3048)} মিটার<br>দিক: ${dms(ang(T.a,T.b))} · ΔX ${f2(ft(T.b[0]-T.a[0]))} · ΔY ${f2(ft(T.a[1]-T.b[1]))} ফুট</div>`}
+    if(inp.mM==='a'){p=T.pts.length<3?'জমির কোণাগুলোতে পরপর ট্যাপ করুন':'আরও কোণা দিন, বা শেষ করুন';if(T.pts.length>2)s=`<div class="info">ক্ষেত্রফল: ${areaT(parea(T.pts))}<br>পরিসীমা: ${lenT(plen({pts:T.pts,closed:true}))}</div>`;b=(T.pts.length?btn('back','শেষ বিন্দু বাদ'):'')+(T.pts.length>2?btn('mPoly','পলিগন বানাও','p'):'')+(T.pts.length?btn('mX','নতুন মাপ'):'')}
+    if(inp.mM==='p'){p=!T.seg?'যে লাইন থেকে মাপবেন তার উপর ট্যাপ করুন':'বিন্দুতে ট্যাপ করুন';if(T.foot)s=`<div class="info">লম্ব দূরত্ব: <b>${lenT(dist(T.foot,T.q))}</b>${T.out?' (লাইনের বর্ধিত অংশে)':''}<br>লাইনের শুরু থেকে পাদবিন্দু: ${ftT(dist(T.seg.a,T.foot))}</div>`;if(T.seg)b=btn('mX','অন্য লাইন')+(T.foot?btn('mDim','ডাইমেনশন বসাও'):'')}
+    break}
+  case 'plab':{p='বন্ধ পলিগন বা দাগের ভিতরে ট্যাপ করুন — দাগ নম্বর ও ক্ষেত্রফল বসবে';b=`<label class="f">দাগ নং<input id="pn" autocomplete="off" value="${esc(inp.pn)}" style="width:110px"></label>`+fld('plH','উচ্চতা (ফুট)')+chk('uN','দাগ নম্বর')+chk('uSh','শতক')+chk('uAc','একর (০.০০০০)');s='<div class="info">যা যা টিক দেবেন শুধু সেগুলোই বসবে। শুধু ক্ষেত্রফল চাইলে “দাগ নম্বর” টিক তুলে দিন। পরপর ট্যাপ করলে নম্বর নিজে থেকেই ১ করে বাড়বে।</div>';break}
+  case 'div':{
+    if(T.step==='obj'){p='ধাপ ১/৩: যে দাগ (জমি) ভাগ করবেন তার ভিতরে ট্যাপ করুন';s='<div class="info">জমি ভাগ: একটি দাগ থেকে নির্দিষ্ট পরিমাণ জমি (যেমন ১০ শতক) আলাদা করার লাইন বের করে। কাটা লাইনটা আপনার বেছে নেওয়া বাহুর সমান্তরাল হয়, আর সেই বাহুর দিক থেকে ঠিক ওই পরিমাণ জমি আলাদা হয়।</div>'}
+    else if(T.step==='edge'){const e=ent(T.e);p='ধাপ ২/৩: কোন পাশ থেকে জমি দেবেন সেই বাহুতে ট্যাপ করুন (যেমন রাস্তার পাশের বাহু)';if(e)s=`<div class="info">মোট ক্ষেত্রফল: ${areaT(parea(e.pts))}</div>`;b=btn('divX','বাতিল')}
+    else{const e=ent(T.e);p=T.cut?'হলুদ লাইনটাই ভাগের লাইন — ঠিক থাকলে “লাইন বসাও” চাপুন':'ধাপ ৩/৩: হলুদ বাহুর দিক থেকে কতটুকু জমি আলাদা করবেন লিখে “হিসাব করুন” চাপুন';enterA='divGo';if(e)s=`<div class="info">মোট ক্ষেত্রফল: ${areaT(parea(e.pts))}</div>`+(T.res?`<div class="info">${T.res}</div>`:'');
+      b=fld('dvA','পরিমাণ')+`<label class="f">একক<select id="dvU">${[['sh','শতক'],['ac','একর'],['sf','বর্গফুট']].map(([v,t])=>`<option value="${v}"${inp.dvU===v?' selected':''}>${t}</option>`).join('')}</select></label>`+btn('divGo','হিসাব করুন','p')+(T.cut?btn('divOk','লাইন বসাও','p')+chk('dvP','ভাগ দুটো আলাদা পলিগন'):'')+btn('divX','বাতিল')}
+    break}
+  case 'calib':p=!T.a?'ক্যালিব্রেট: প্রথম জানা বিন্দুতে ট্যাপ করুন':!T.b?'দ্বিতীয় জানা বিন্দুতে ট্যাপ করুন':'এই দুই বিন্দুর আসল দূরত্ব লিখুন';
+    if(T.a&&T.b){enterA='calN';b=fld('kD','আসল দূরত্ব')+`<label class="f">একক<select id="kU">${[['ft','ফুট'],['ch','চেইন'],['m','মিটার'],['in','ম্যাপে ইঞ্চি']].map(([v,t])=>`<option value="${v}"${inp.kU===v?' selected':''}>${t}</option>`).join('')}</select></label>`+btn('calN','প্রয়োগ','p')}b+=btn('calX','বাতিল');break;
+  case 'move':case 'copy':case 'rot':case 'scale':case 'align':{
+    const nm={move:'সরানো',copy:'কপি',rot:'রোটেট',scale:'স্কেল',align:'মেলানো'}[tool];
+    const S=T.step;
+    if(S==='pick'){p=T.box?(T.b1?'বক্সের বিপরীত কোণায় ট্যাপ করুন':'বক্সের এক কোণায় ট্যাপ করুন'):`${tool==='align'?'ALIGN — ':''}${nm}: বস্তু নির্বাচন করুন (Select objects) · ${bn(sel.size)}টি`;b=btn('next',tool==='align'?'Enter (পরের ধাপ)':'পরের ধাপ','p')+btn('box','বক্স')+btn('selAll','সব')+btn('selLay','চালু লেয়ারের সব')+(sel.size?btn('selNone','বাছাই খালি'):'')}
+    else if(S==='base'){p=`${nm}: বেস পয়েন্টে ট্যাপ করুন`;b=btn('repick','নির্বাচন বদলাও')}
+    else if(S==='dest'){p=tool==='copy'?'কোথায় কপি হবে ট্যাপ করুন, বা দৈর্ঘ্য/কোণ লিখুন (বারবার করা যায়)':'কোথায় সরাবেন ট্যাপ করুন, বা দৈর্ঘ্য/কোণ লিখুন';b=lenAng('mvN')+btn('cancel','শেষ')}
+    else if(S==='ang'){p='ঘোরানোর কোণ লিখুন, অথবা দিক দেখিয়ে ট্যাপ করুন';enterA='rotN';b=fld('rA','কোণ (°)')+btn('rotN','ঘোরাও','p')+btn('ref','রেফারেন্স')+chk('rC','কপি রাখো')}
+    else if(S==='r1')p='রেফারেন্স: বর্তমান মাপের/দিকের প্রথম বিন্দুতে ট্যাপ করুন';
+    else if(S==='r2')p='রেফারেন্স: দ্বিতীয় বিন্দুতে ট্যাপ করুন';
+    else if(S==='new'){p=`রেফারেন্স কোণ ${dms(T.ref)} · নতুন কোণ লিখুন বা দিক দেখিয়ে ট্যাপ করুন`;enterA='rotN';b=fld('rA','নতুন কোণ (°)')+btn('rotN','ঘোরাও','p')+chk('rC','কপি রাখো')}
+    else if(S==='fac'){p='স্কেল গুণক লিখুন (যেমন ২ = দ্বিগুণ, ০.৫ = অর্ধেক), অথবা রেফারেন্স দিন';enterA='scN';b=fld('scF','গুণক')+btn('scN','প্রয়োগ','p')+btn('ref','রেফারেন্স')+chk('rC','কপি রাখো')}
+    else if(S==='len'){p=`রেফারেন্স দৈর্ঘ্য ${ftT(T.refL)} · নতুন দৈর্ঘ্য লিখুন`;enterA='scN';b=fld('scL','নতুন দৈর্ঘ্য (ফুট)')+btn('scN','প্রয়োগ','p')+chk('rC','কপি রাখো')}
+    else if(S==='s1'){p='ALIGN — প্রথম উৎস বিন্দু দিন (Specify first source point)';b=btn('repick','নির্বাচন বদলাও')}
+    else if(S==='d1'){p='প্রথম লক্ষ্য বিন্দু দিন (Specify first destination point)'}
+    else if(S==='s2'){p='দ্বিতীয় উৎস বিন্দু দিন (Specify second source point) — অথবা Enter';b=btn('alMove','Enter (শুধু সরাও)')}
+    else if(S==='d2')p='দ্বিতীয় লক্ষ্য বিন্দু দিন (Specify second destination point)';
+    else if(S==='ask'){const k=dist(T.d1,T.d2)/dist(T.s1,T.s2),th=ang(T.d1,T.d2)-ang(T.s1,T.s2);p='অ্যালাইন বিন্দু অনুযায়ী স্কেল করবেন? (Scale objects based on alignment points? [Yes/No] <N>)';
+      s=`<div class="info">ঘুরবে ${dms(th)} · উৎসের দূরত্ব ${ftT(dist(T.s1,T.s2))} → লক্ষ্যের দূরত্ব ${ftT(dist(T.d1,T.d2))} · স্কেল হলে গুণক <b>${bn(k.toFixed(4))}</b><br>নীল ছায়া = স্কেল ছাড়া (না) · সবুজ ছায়া = স্কেলসহ (হ্যাঁ)</div>`;
+      b=btn('alNo','না (No)','p')+btn('alYes','হ্যাঁ (Yes)')}
+    if(!['pick','base','dest'].includes(S))b+=btn('cancel','বাতিল');
+    break}
+  case 'page':{top=chips('pgF',[['pento','ফরমেট ১ · পেন্টাগ্রাফ ধরন'],['dm','ফরমেট ২ · ডিমার্কেশন ধরন']])+chips('pgP',[['A4','A4'],['A3','A3'],['A2','A2'],['A1','A1'],['Legal','Legal'],['Letter','Letter']])+chips('pgO',[['p','খাড়া'],['l','আড়াআড়ি']]);
+    const ftIn=pageFtIn();p='যেখানে পেজ বসাবেন সেখানে ট্যাপ করুন (ট্যাপের জায়গা = পেজের মাঝখান)';
+    b=`<label class="f">স্কেল<select id="pgS" style="width:170px">${[['16','১৬″ = ১ মাইল'],['32','৩২″ = ১ মাইল'],['64','৬৪″ = ১ মাইল'],['80','৮০″ = ১ মাইল'],['c','১″ = কত ফুট']].map(([v,t])=>`<option value="${v}"${inp.pgS===v?' selected':''}>${t}</option>`).join('')}</select></label>`
+     +(inp.pgS==='c'?fld('pgC','১″ = কত ফুট','330'):'')
+     +`<label class="f">শিরোনাম<select id="pgTT">${[['pento','পেন্টাগ্রাফ'],['rs','আর এস নকশা'],['cs','সি এস নকশা'],['dim','ডিমেনশন'],['dd','ডিজিটাল ডিমার্কেশন'],['own','নিজে লিখুন'],['none','শিরোনাম নেই']].map(([v,t])=>`<option value="${v}"${inp.pgTT===v?' selected':''}>${t}</option>`).join('')}</select></label>`
+     +(inp.pgTT==='own'?`<label class="f">শিরোনাম লিখুন<input id="pgTO" autocomplete="off" value="${esc(inp.pgTO||'')}" style="width:150px" placeholder=""></label>`:'')
+     +(inp.pgF==='dm'?`<label class="f">জিলা<input id="pgD" autocomplete="off" value="${esc(inp.pgD||'')}" style="width:110px" placeholder="ঢাকা"></label>`+`<label class="f">থানা<input id="pgU" autocomplete="off" value="${esc(inp.pgU||'')}" style="width:110px" placeholder="সাভার"></label>`+`<label class="f">মৌজা নং<input id="pgJ" autocomplete="off" value="${esc(inp.pgJ||'')}" style="width:70px" placeholder="১৯০"></label>`+`<label class="f">মৌজা<input id="pgM" autocomplete="off" value="${esc(inp.pgM||'')}" style="width:120px" placeholder="হেমায়েতপুর"></label>`+chk('pgBL','নিচে লেখা')+(inp.pgBL?`<label class="f">নিচের লেখা<input id="pgBT" autocomplete="off" value="${esc(inp.pgBT||'')}" style="width:170px" placeholder=""></label>`:''):'')
+     +(inp.pgF==='dm'?'':`<label class="f">জেলা<input id="pgD" autocomplete="off" value="${esc(inp.pgD||'')}" style="width:110px" placeholder="রংপুর"></label>`+`<label class="f">উপজেলা<input id="pgU" autocomplete="off" value="${esc(inp.pgU||'')}" style="width:120px" placeholder="রংপুর সদর"></label>`+`<label class="f">মৌজা<input id="pgM" autocomplete="off" value="${esc(inp.pgM||'')}" style="width:110px" placeholder="ভগী"></label>`+`<label class="f">জে এল নং<input id="pgJ" autocomplete="off" value="${esc(inp.pgJ||'')}" style="width:70px" placeholder="৬১"></label>`+`<label class="f">সি এস সিট নং<input id="pgCS" autocomplete="off" value="${esc(inp.pgCS||'')}" style="width:110px" placeholder="২ (আংশিক)"></label>`+`<label class="f">আর এস সিট নং<input id="pgRS" autocomplete="off" value="${esc(inp.pgRS||'')}" style="width:110px" placeholder="৯ (আংশিক)"></label>`)
+     +(inp.pgF==='dm'?'':chk('pgL','দাগের চিহ্ন (লেজেন্ড)')+(inp.pgL?`<label class="f">কালো দাগ<input id="pgL1" autocomplete="off" value="${esc(inp.pgL1||'')}" style="width:110px" placeholder=""></label>`+`<label class="f">লাল দাগ<input id="pgL2" autocomplete="off" value="${esc(inp.pgL2||'')}" style="width:110px" placeholder=""></label>`:''));
+    if(ftIn){const [pw,ph]=paperMM();s=`<div class="info">${inp.pgP} ${inp.pgO==='l'?'আড়াআড়ি':'খাড়া'} · স্কেল ১″ = ${f2(ftIn)} ফুট · পেজে ধরবে ${f2((pw-20)/25.4*ftIn)} × ${f2((ph-20)/25.4*ftIn)} ফুট জমি</div>`}break}
+  case 'box':top=chips('bxM',[['rect','আয়তক্ষেত্র (সোজা কোণ)'],['bbox','চারপাশে সোজা বক্স'],['close','শুধু বন্ধ করো']]);p='যে পলিলাইন বক্স বানাবেন তার উপর ট্যাপ করুন';s='<div class="info">আয়তক্ষেত্র: পলিলাইনের সব বিন্দু ঘিরে সবচেয়ে ছোট আয়তক্ষেত্র (কোণ ৯০°), দিক পলিলাইন অনুযায়ী। চারপাশে সোজা বক্স: খাড়া-আড়াআড়ি বক্স। শুধু বন্ধ করো: শেষ বিন্দু প্রথমটার সাথে জুড়ে বন্ধ হবে। পরে ভুল হলে আনডু করুন।</div>';break;
+  case 'print':{const g=prGeom();top=chips('prP',[['A4','A4'],['A3','A3'],['A2','A2'],['A1','A1'],['Legal','Legal'],['Letter','Letter']])+chips('prO',[['p','খাড়া'],['l','আড়াআড়ি']]);
+    if(T.pgPick){p='যে পেজ প্রিন্ট করবেন তার ফ্রেমের দাগে ট্যাপ করুন';b=btn('pgFree','বাতিল');break}
+    if(T.pgId&&ent(T.pgId)){const P=ent(T.pgId).pg;p=`পেজ ${P.paper} প্রিন্ট হবে — ঠিক তার স্কেলে (১″ = ${f2(P.ftIn)} ফুট)`;b=`<label class="f">মান (DPI)<select id="prD">${['100','150','200','300'].map(v=>`<option${inp.prD===v?' selected':''}>${v}</option>`).join('')}</select></label>`+chk('prI','ইমেজসহ')+btn('prGo','PDF বানাও','p')+btn('pgFree','পেজ ছাড়া প্রিন্ট');s='<div class="info">প্রিন্টের সময় “Actual size / 100%” বেছে নিন।</div>';top='';break}
+    top=chips('prM',[['frame','ফ্রেম সরিয়ে'],['win','উইন্ডো বাছাই']])+top;
+    p=inp.prM==='win'?(!T.w1?'উইন্ডো: যে অংশ প্রিন্ট করবেন তার এক কোণায় ট্যাপ করুন':!T.w2?'উইন্ডোর বিপরীত কোণায় ট্যাপ করুন':'সবুজ উইন্ডোর ভিতরের অংশ প্রিন্ট হবে — আবার ট্যাপ করলে নতুন উইন্ডো'):'হলুদ ফ্রেমের ভিতরের অংশ প্রিন্ট হবে — অন্য জায়গায় ট্যাপ করলে ফ্রেম সেখানে সরবে';
+    b=`<label class="f">স্কেল<select id="prS" style="width:200px">${[['16','১৬″ = ১ মাইল'],['32','৩২″ = ১ মাইল'],['64','৬৪″ = ১ মাইল'],['80','৮০″ = ১ মাইল'],['c','১″ = কত ফুট (নিজে দিন)'],['fit',inp.prM==='win'?'উইন্ডো পাতায় ফিট':'পুরো নকশা পাতায় ফিট']].map(([v,t])=>`<option value="${v}"${inp.prS===v?' selected':''}>${t}</option>`).join('')}</select></label>`
+     +(inp.prS==='c'?fld('prC','১″ = কত ফুট','330'):'')
+     +`<label class="f">মান (DPI)<select id="prD">${['100','150','200','300'].map(v=>`<option${inp.prD===v?' selected':''}>${v}</option>`).join('')}</select></label>`
+     +`<label class="f">শিরোনাম<input id="prT" autocomplete="off" value="${esc(inp.prT||'')}" style="width:160px" placeholder="মৌজা / জে.এল নং"></label>`
+     +chk('prI','ইমেজসহ')+(inp.prM==='win'?(T.w1?btn('prWX','নতুন উইন্ডো'):''):btn('prHere','ফ্রেম মাঝখানে আনো'))+(st.ents.some(e=>e.pg)?btn('pgPick','পেজ বেছে প্রিন্ট'):'')+btn('prGo','PDF বানাও','p');
+    if(g&&g.win){const sug=Object.keys(PAPER).find(k=>{const [a,b]=PAPER[k];const fitIn=(w,h)=>g.wft/g.ftIn*25.4<=w-20&&g.hft/g.ftIn*25.4<=h-27;return fitIn(a,b)||fitIn(b,a)});
+      s=`<div class="info">উইন্ডো ${f2(g.wft)} × ${f2(g.hft)} ফুট · স্কেল <b>১″ = ${f2(g.ftIn)} ফুট</b>${inp.prS==='fit'?` (১″ = ${f2(g.ftIn)} ফুট মানে ${f2(5280/g.ftIn)}″ = ১ মাইল)`:''}<br>${g.fits?`কাগজ ${inp.prP} ${inp.prO==='l'?'আড়াআড়ি':'খাড়া'}-এ ধরছে ✓`:`<b style="color:#ff8a8a">এই কাগজে ধরছে না</b>${sug?` — এই স্কেলে ${sug} কাগজে ধরবে`:' — ছোট স্কেল বা “উইন্ডো পাতায় ফিট” নিন'}`}<br>প্রিন্টের সময় “Actual size / 100%” বেছে নিন।</div>`;break}
+    s=g?`<div class="info">কাগজ ${inp.prP} ${inp.prO==='l'?'আড়াআড়ি':'খাড়া'} · স্কেল ১″ = ${f2(g.ftIn)} ফুট · ফ্রেমে ধরে ${f2(g.fw*st.ftpp)} × ${f2(g.fh*st.ftpp)} ফুট<br>প্রিন্টের সময় “Actual size / 100%” বেছে নিন, “Fit to page” নয় — তাহলে মাপ ঠিক থাকবে।</div>`:'<div class="info">স্কেল ঠিক করুন</div>';break}
+  case 'off':p=T.step==='obj'?'অফসেট দূরত্ব দিন, তারপর লাইন/বৃত্তে ট্যাপ করুন':'কোন পাশে অফসেট হবে সেদিকে ট্যাপ করুন';b=fld('oD','দূরত্ব (ফুট)')+(T.step==='side'?btn('cancel','বাতিল'):'');break;
+  case 'erase':{top=chips('eM',[['whole','পুরো বস্তু'],['seg','একটি অংশ'],['trim','ছেদ পর্যন্ত কাটা'],['box','বক্স দিয়ে']]);
+    p={whole:'যা মুছবেন তার উপর ট্যাপ করুন',seg:'পলিলাইনের যে অংশ (দুই কোণার মাঝের লাইন) মুছবেন তাতে ট্যাপ করুন',trim:'লাইনের যে টুকরো কাটবেন তাতে ট্যাপ করুন — দুই পাশের ছেদবিন্দু পর্যন্ত মুছে যাবে',box:T.b1?'বক্সের বিপরীত কোণায় ট্যাপ করুন':'বক্সের এক কোণায় ট্যাপ করুন — ভিতরের/ছোঁয়া সব মুছে যাবে'}[inp.eM];break}
+  }
+  $('pr').innerHTML=esc(p);$('cb').innerHTML=top+s+(b?`<div class="row">${b}</div>`:'');
+  $('bPt').style.display=crossOn?'block':'none';
+  const L=lay(st.cur);if(L){$('lcI').style.background=L.color;$('lcN').textContent=L.name}
+}
+const cmd=$('cmd');
+cmd.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a)});
+cmd.addEventListener('input',e=>{const t=e.target;if(!t.id)return;if(t.id==='prC'){inp.prC=t.value;req()}if(['tH','dH','plH'].includes(t.id))inp.hU=true;inp[t.id]=t.type==='checkbox'?t.checked:t.value;if(t.id==='tTh')$('thV').textContent=bn(t.value);if(t.id==='tG')$('tgV').textContent=bn(t.value)});
+cmd.addEventListener('change',e=>{const t=e.target;if(t.id==='mvL'&&t.value){push();for(const id of sel){const x=ent(id);if(x)x.l=+t.value}after();toast('লেয়ার বদলানো হয়েছে')}else if(t.id&&t.type==='checkbox'){inp[t.id]=t.checked;if(['tL','pgL','pgBL'].includes(t.id))ui();req()}else if(t.id){inp[t.id]=t.value;if(['prS','prD','pgS','pgTT'].includes(t.id)){if(t.id==='pgTT')inp.pgL=t.value==='pento';ui();req()}}});
+cmd.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&enterA){e.preventDefault();act(enterA)}});
+
+function lastPt(){return T.pts.length?T.pts[T.pts.length-1]:null}
+function prevDir(){if(tool==='poly'&&T.pts.length>1)return ang(T.pts[T.pts.length-2],T.pts[T.pts.length-1]);if(T.dir!=null)return T.dir;return null}
+function dirFrom(base){let A=pAng(inp.A);const pd=prevDir();if(!isNaN(A))return inp.rel&&pd!=null?pd+A:A;if(cursor&&base&&dist(base,cursor)>1e-6)return ang(base,cursor);return pd!=null?pd:0}
+function selBox(a,b,del){const crossing=b[0]<a[0];const x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]);
+  const inR=q=>q[0]>=x0&&q[0]<=x1&&q[1]>=y0&&q[1]<=y1;const R=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+  const hit=[];for(const e of st.ents){if(!editE(e))continue;const ps=entPts(e);let ok;
+    if(!crossing)ok=ps.length&&ps.every(inR);else{ok=ps.some(inR);if(!ok&&e.t==='poly')ok=segs(e).some(([p,q])=>[0,1,2,3].some(i=>{const t=segX(p,q,R[i],R[(i+1)%4]);return t!=null&&t>=0&&t<=1}));if(!ok&&e.t==='circ')ok=dist(e.c,[(x0+x1)/2,(y0+y1)/2])<e.r&&!(R.every(q=>dist(q,e.c)<e.r))}
+    if(ok)hit.push(e.id)}
+  return hit}
+function act(a){
+  if(a.startsWith('set:')){const [,k,v]=a.split(':');if(k==='pgF'&&inp.pgF!==v){inp.pgTT=v==='dm'?'dd':'pento';inp.pgL=v!=='dm'}inp[k]=v;if(tool!=='print'&&tool!=='page')T={pts:[]};snapHit=null;ui();req();return}
+  switch(a){
+  case 'selAll':st.ents.forEach(e=>editE(e)&&sel.add(e.id));break;
+  case 'selLay':st.ents.forEach(e=>e.l===st.cur&&editE(e)&&sel.add(e.id));break;
+  case 'clr':sel.clear();selImg.clear();T={pts:[]};break;
+  case 'goCopy':setTool('copy');return;
+  case 'onlyHit':if(T.hit&&ent(T.hit)){sel.clear();sel.add(T.hit)}break;
+  case 'ungroup':{push();for(const id of sel){const e=ent(id);if(e){delete e.g;delete e.pg}}save();toast('গ্রুপ ভেঙে আলাদা করা হয়েছে');break}
+  case 'pgPrint':{const pg=[...sel].map(ent).find(e=>e&&e.pg);if(pg){T={pts:[]};tool='print';T.pgId=pg.id;renderTools()}break}
+  case 'pgPick':T.pgPick=1;break;
+  case 'pgFree':delete T.pgId;T.pgPick=0;break;
+  case 'imgPick':T.imgPick=1;break;
+  case 'imgPickX':T.imgPick=0;break;
+  case 'goMove':setTool('move');return;case 'goRot':setTool('rot');return;case 'goScale':setTool('scale');return;case 'goAlign':setTool('align');return;
+  case 'box':T.box=1;T.b1=null;break;
+  case 'selNone':sel.clear();selImg.clear();break;
+  case 'boxX':T.box=0;T.b1=null;break;
+  case 'del':if(sel.size){push();delEnts([...sel]);T={pts:[]};toast('মুছে ফেলা হয়েছে')}break;
+  case 'closeP':case 'openP':{const e=ent([...sel][0]);if(e){push();e.closed=a==='closeP';save()}break}
+  case 'join':joinSel();break;
+  case 'expl':{push();const ids=[];for(const id of [...sel]){const e=ent(id);if(!e||e.t!=='poly'||e.pts.length<3)continue;for(const [p,q] of segs(e))ids.push(addEnt({t:'poly',pts:[p,q],closed:false,l:e.l}).id);delEnts([id])}sel.clear();ids.forEach(i=>sel.add(i));toast(`${bn(ids.length)}টি আলাদা লাইন হয়েছে`);break}
+  case 'dimAll':{const e=ent([...sel][0]);if(!e)break;push();const h=num(inp.dH)/st.ftpp||14/view.z;const cw=(()=>{let s=0;const p=e.pts;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1]}return s})();
+    for(const [p,q] of segs(e)){const d={t:'ldim',a:p,b:q,o:0,h,l:dimLayer()};const G=dimG(d);const m=[(p[0]+q[0])/2+G.n[0]*h,(p[1]+q[1])/2+G.n[1]*h];d.o=(inPoly(m,e.pts)?-1:1)*h*1.6;addEnt(d)}toast('সব বাহুর মাপ বসানো হয়েছে');break}
+  case 'flipA':{const e=ent([...sel][0]);if(e){push();const t=e.a1;e.a1=e.a2;e.a2=t;save()}break}
+  case 'ins':T.ins=1;T.vi=null;break;
+  case 'insX':T.ins=0;break;
+  case 'vX':T.vi=null;break;
+  case 'vDel':{const e=ent([...sel][0]);if(!e||T.vi==null)break;if(e.pts.length<=2)return toast('লাইনে কমপক্ষে ২টি বিন্দু লাগে — পুরোটা মুছতে “মুছুন” চাপুন');push();e.pts.splice(T.vi,1);if(e.closed&&e.pts.length<3)e.closed=false;T.vi=null;save();break}
+  case 'vXY':{const e=ent([...sel][0]);if(!e||T.vi==null)break;const L=num(inp.vL),A=pAng(inp.vA);if(!(L>0)||isNaN(A))return toast('দৈর্ঘ্য ও কোণ লিখুন');const i=T.vi;const prv=i>0?e.pts[i-1]:e.closed?e.pts[e.pts.length-1]:null;if(!prv)return toast('প্রথম বিন্দুর আগে কোনো বিন্দু নেই');push();e.pts[i]=polar(prv,L/st.ftpp,A);T.vi=null;save();break}
+  case 'txtSave':{const e=ent([...sel][0]);if(!e)break;const s=$('txE').value;if(!s.trim())return toast('লেখা খালি');push();e.s=s;const h=num($('txH').value);if(h>0)e.h=h/st.ftpp;save();break}
+  case 'addLP':{const L=num(inp.L);if(!(L>0))return toast('দৈর্ঘ্য (ফুট) লিখুন');const b=lastPt();if(!b)return toast('আগে প্রথম বিন্দু দিন');const p=polar(b,L/st.ftpp,dirFrom(b));cursor=p;handleTap(p,p);return}
+  case 'fin':if(tool==='poly'&&T.pts.length>1){push();addEnt({t:'poly',pts:T.pts,closed:false});toast('পলিলাইন তৈরি: '+ftT(plen({pts:T.pts})))}T={pts:[]};break;
+  case 'closeF':if(T.pts.length>2){push();const e=addEnt({t:'poly',pts:T.pts,closed:true});toast('ক্ষেত্রফল '+f2(sh(parea(e.pts)))+' শতক')}T={pts:[]};break;
+  case 'back':T.pts.pop();break;
+  case 'rectN':{const w=num(inp.rW),h=num(inp.rH);if(!(w>0&&h>0))return toast('প্রস্থ ও উচ্চতা লিখুন');push();addEnt(rectE(T.a,[T.a[0]+w/st.ftpp,T.a[1]-h/st.ftpp]));T.a=null;break}
+  case 'circN':{let r=num(inp.cR);if(!(r>0))return toast('ব্যাসার্ধ লিখুন');if(inp.cD)r/=2;push();addEnt({t:'circ',c:T.c,r:r/st.ftpp});T.c=null;break}
+  case 'txtPut':{const s=$('tx').value;if(!s.trim())return toast('কিছু লিখুন');const h=num(inp.tH);if(!(h>0))return toast('উচ্চতা লিখুন');push();addEnt({t:'text',p:T.p,s,h:h/st.ftpp,rot:pAng(inp.tR)||0});inp.tx='';T.p=null;break}
+  case 'newTr':lastTrace=null;toast('পরের ট্রেস নতুন রেখা হবে');return;
+  case 'dimX':T={pts:[]};break;
+  case 'mX':T={pts:[]};break;
+  case 'mPoly':if(T.pts.length>2){push();addEnt({t:'poly',pts:T.pts,closed:true});toast('পলিগন তৈরি হয়েছে');T={pts:[]}}break;
+  case 'prHere':T.pc=s2w(W/2,H/2);break;
+  case 'prWX':T.w1=T.w2=null;break;
+  case 'prGo':makePDF();return;
+  case 'mDim':if(T.foot){push();const h=num(inp.dH)/st.ftpp||14/view.z;addEnt({t:'ldim',a:T.foot,b:T.q,o:h*1.5,h,l:dimLayer()});toast('ডাইমেনশন বসানো হয়েছে')}break;
+  case 'divX':T={pts:[],step:'obj'};break;
+  case 'divGo':divCalc();break;
+  case 'divOk':divApply();break;
+  case 'calN':{let d=num(inp.kD);if(!(d>0))return toast('দূরত্ব লিখুন');const u=inp.kU||'ft';if(u==='ch')d*=66;else if(u==='m')d/=.3048;else if(u==='in')d*=5280/st.ipm;const px=dist(T.a,T.b);st.ftpp=d/px;st.scale=`ক্যালিব্রেটেড · ১ পিক্সেল = ${f2(st.ftpp)} ফুট`;save();toast('স্কেল সেট হয়েছে');setTool('sel');scInfo();return}
+  case 'calX':setTool('sel');return;
+  case 'next':if(!selN())return toast('কমপক্ষে একটি বস্তু নির্বাচন করুন');T.step=tool==='align'?'s1':'base';break;
+  case 'repick':T.step='pick';break;
+  case 'mvN':{const L=num(inp.L);if(!(L>=0))return toast('দৈর্ঘ্য লিখুন');const p=polar(T.b,L/st.ftpp,dirFrom(T.b));applyMove(p[0]-T.b[0],p[1]-T.b[1]);break}
+  case 'rotN':{const A=pAng(inp.rA);if(isNaN(A))return toast('কোণ লিখুন');applyRot(T.step==='new'?A-T.ref:A);break}
+  case 'ref':T.step='r1';break;
+  case 'scN':{let k;if(T.step==='len'){const L=num(inp.scL);if(!(L>0))return toast('দৈর্ঘ্য লিখুন');k=L/st.ftpp/T.refL}else{k=num(inp.scF);if(!(k>0))return toast('গুণক লিখুন')}applyScale(k);break}
+  case 'alMove':if(T.s1&&T.d1){applyXf(p=>[p[0]+T.d1[0]-T.s1[0],p[1]+T.d1[1]-T.s1[1]],0,1);toast('সরানো হয়েছে (এক জোড়া বিন্দু)');setTool('sel');return}break;
+  case 'alNo':case 'alYes':{const S=sim(T.s1,T.d1,T.s2,T.d2,a==='alYes');if(S){applyXf(S.fn,S.th,S.k);toast(`মেলানো হয়েছে · ঘোরানো ${dms(S.th)}${a==='alYes'?' · স্কেল '+bn(S.k.toFixed(4)):''}`)}setTool('sel');return}
+  case 'cancel':if(NEEDSEL.includes(tool)){T={pts:[],step:selN()?(tool==='align'?'s1':'base'):'pick'}}else if(tool==='off'){T.step='obj';T.e=null}break;
+  }
+  ui();req()}
+const dimLayer=()=>{const l=st.layers.find(x=>x.name==='ডাইমেনশন'&&x.vis&&!x.lock);return l?l.id:st.cur};
+function handleTap(p,raw){cursor=p;
+  switch(tool){
+  case 'sel':{
+    if(T.box){if(!T.b1)T.b1=raw;else{selBox(T.b1,raw).forEach(i=>sel.add(i));T.box=0;T.b1=null}break}
+    const one=sel.size===1?ent([...sel][0]):null;
+    if(one&&one.t==='poly'){
+      if(T.vi!=null){push();one.pts[T.vi]=p;T.vi=null;save();break}
+      if(T.ins){const r=nearSeg(one,raw);if(r&&r.d<=18/view.z){push();one.pts.splice(r.i+1,0,proj(raw,r.a,r.b).q);T.ins=0;save();toast('বিন্দু যোগ হয়েছে')}break}
+      const vi=one.pts.findIndex(q=>dist(q,raw)<=14/view.z);if(vi>=0){T.vi=vi;break}}
+    if(T.imgPick){const m=imageAt(raw,true);if(m){selImg.has(m.id)?selImg.delete(m.id):selImg.add(m.id);st.actImg=m.id}else toast('এখানে কোনো খোলা (লক নয়) ইমেজ নেই');T.imgPick=0;break}
+    const e=pick(raw);T.vi=null;T.ins=0;if(e){togglePick(e);T.hit=e.id}else{sel.clear();selImg.clear()}break}
+  case 'erase':eraseTap(raw);break;
+  case 'line':{const a=lastPt();if(a){if(dist(a,p)<1e-9)break;push();addEnt({t:'poly',pts:[a,p],closed:false});T.dir=ang(a,p);toast(ftT(dist(a,p)))}T.pts=[p];break}
+  case 'poly':{const a=lastPt();if(a&&dist(a,p)<1e-9)break;if(T.pts.length>2&&dist(T.pts[0],p)<1e-9){act('closeF');return}T.pts.push(p);break}
+  case 'rect':if(!T.a)T.a=p;else{push();addEnt(rectE(T.a,p));T.a=null}break;
+  case 'circ':if(!T.c)T.c=p;else{const r=dist(T.c,p);if(r>0){push();addEnt({t:'circ',c:T.c,r});toast('ব্যাসার্ধ '+ftT(r))}T.c=null}break;
+  case 'text':T.p=p;break;
+  case 'trace':inp.tM==='plot'?plotTrace(raw):doTrace(raw);break;
+  case 'calib':if(!T.a||T.b){T.a=p;T.b=null}else T.b=p;break;
+  case 'meas':
+    if(inp.mM==='d'){if(!T.a||T.b){T.a=p;T.b=null}else T.b=p}
+    else if(inp.mM==='a'){if(T.pts.length>2&&dist(T.pts[0],p)<1e-9)break;T.pts.push(p)}
+    else{if(!T.seg){const r=segPick(raw);if(r)T.seg={a:r.a,b:r.b};else toast('লাইনের উপর ট্যাপ করুন')}else{const pr=proj(p,T.seg.a,T.seg.b);T.foot=pr.q;T.q=p;T.out=pr.t<0||pr.t>1}}
+    break;
+  case 'dim':dimTap(p,raw);break;
+  case 'plab':plabTap(raw);break;
+  case 'div':
+    if(T.step==='obj'){const e=pick(raw);if(e&&e.t==='poly'&&e.closed&&e.pts.length>2){T.e=e.id;T.step='edge'}else{const c=containing(raw);if(c&&c.t==='poly'){T.e=c.id;T.step='edge'}else toast('বন্ধ পলিগনে ট্যাপ করুন')}}
+    else if(T.step==='edge'){const e=ent(T.e),r=e&&nearSeg(e,raw);if(r&&r.d<=24/view.z){T.k=r.i;T.seg={a:r.a,b:r.b};T.step='amt'}else toast('পলিগনের একটি বাহুতে ট্যাপ করুন')}
+    break;
+  case 'move':case 'copy':case 'rot':case 'scale':
+    if(T.step==='pick'){if(T.box){if(!T.b1)T.b1=raw;else{selBox(T.b1,raw).forEach(i=>sel.add(i));T.box=0;T.b1=null}}else{const e=pick(raw);if(e)togglePick(e)}}
+    else if(T.step==='base'){T.b=p;T.step={rot:'ang',scale:'fac'}[tool]||'dest'}
+    else if(T.step==='dest')applyMove(p[0]-T.b[0],p[1]-T.b[1]);
+    else if(T.step==='ang')applyRot(ang(T.b,p));
+    else if(T.step==='r1'){T.r1=p;T.step='r2'}
+    else if(T.step==='r2'){if(dist(T.r1,p)>0){if(tool==='scale'){T.refL=dist(T.r1,p);T.step='len'}else{T.ref=ang(T.r1,p);T.step='new'}}}
+    else if(T.step==='new')applyRot(ang(T.b,p)-T.ref);
+    else if(T.step==='fac')toast('গুণক লিখে প্রয়োগ চাপুন');
+    break;
+  case 'align':
+    if(T.step==='pick'){if(T.box){if(!T.b1)T.b1=raw;else{selBox(T.b1,raw).forEach(i=>sel.add(i));T.box=0;T.b1=null}}else{const e=pick(raw);if(e)togglePick(e)}}
+    else if(T.step==='s1'){T.s1=p;T.step='d1'}else if(T.step==='d1'){T.d1=p;T.step='s2'}else if(T.step==='s2'){if(dist(p,T.s1)<1e-9)return toast('উৎস ২ আলাদা বিন্দু হতে হবে');T.s2=p;T.step='d2'}
+    else if(T.step==='d2'){if(dist(p,T.d1)<1e-9)return toast('লক্ষ্য ২ আলাদা বিন্দু হতে হবে');T.d2=p;T.step='ask'}
+    break;
+  case 'page':placePage(p);break;
+  case 'box':{const e=pick(raw);if(!e||e.t!=='poly')return toast('পলিলাইনের উপর ট্যাপ করুন');const m=inp.bxM||'rect';
+    if(m==='close'){if(e.pts.length<3)return toast('বন্ধ করতে কমপক্ষে ৩টি বিন্দু লাগে');push();e.closed=true}
+    else{let q;if(m==='rect'){q=minRect(e.pts);if(!q||parea(q)<1e-6)return toast('আয়তক্ষেত্র বানাতে কমপক্ষে ৩টি বিন্দু লাগে')}else{const xs=e.pts.map(p=>p[0]),ys=e.pts.map(p=>p[1]);q=[[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)],[Math.min(...xs),Math.max(...ys)]];if(parea(q)<1e-6)return toast('বক্স হয় না')}
+      push();e.pts=q;e.closed=true}
+    save();toast(`বক্স হয়েছে · ${f2(sh(parea(e.pts)))} শতক`);break}
+  case 'print':if(T.pgPick){const e=pick(raw);const pe=e&&e.g?st.ents.find(x=>x.g===e.g&&x.pg):null;if(pe){T.pgId=pe.id;T.pgPick=0}else toast('পেজ ফ্রেমের দাগে ট্যাপ করুন')}else if(!T.pgId){if(inp.prM==='win'){if(!T.w1||T.w2){T.w1=p;T.w2=null}else T.w2=p}else T.pc=p}break;
+  case 'off':if(T.step==='obj'){const e=pick(raw);if(e&&!['poly','circ'].includes(e.t))toast('শুধু লাইন ও বৃত্ত অফসেট হয়');else if(e){T.e=e.id;T.step='side'}}else doOffset(raw);break;
+  }
+  ui();req()}
+function containing(p){let best=null,ba=1e18;for(const e of st.ents){if(!visE(e)&&!isArea(e))continue;let a=0;if(e.t==='poly'&&e.closed&&e.pts.length>2&&inPoly(p,e.pts))a=parea(e.pts);else if(e.t==='circ'&&dist(p,e.c)<e.r)a=Math.PI*e.r*e.r;else continue;if(a<ba){ba=a;best=e}}return best}
+function plabTap(raw){const c=containing(raw);const h=num(inp.plH);if(!(h>0))return toast('উচ্চতা লিখুন');const H=h/st.ftpp;
+  const n=String(inp.pn||'').trim();const L=[];if(inp.uN&&n)L.push(n);if(inp.uSh||inp.uAc){if(c){const a=c.t==='poly'?parea(c.pts):Math.PI*c.r*c.r;L.push(...areaLines(a))}else toast('বন্ধ প্লট পাওয়া যায়নি — ক্ষেত্রফল বসানো গেল না')}const s=L.join('\n');
+  if(!s)return toast('কিছু বসানোর নেই — নম্বর লিখুন বা শতক/একর টিক দিন');
+  push();const lines=s.split('\n').length;addEnt({t:'text',p:[raw[0],raw[1]+H*.35-(lines-1)*H*.7],s,h:H,rot:0,al:'c',l:st.cur});
+  const v=num(n);if(inp.uN&&!isNaN(v))inp.pn=/[০-৯]/.test(n)||!/\d/.test(n)?bn(v+1):String(v+1)}
+function dimTap(p,raw){const m=inp.dM,mk=e=>{push();e.l=dimLayer();addEnt(e);T={pts:[]};toast('ডাইমেনশন বসানো হয়েছে: '+dimStr(e))};
+  if(m==='lin'){if(!T.a)T.a=p;else if(!T.b){if(dist(T.a,p)<1e-9)return;T.b=p}else{const e=ldimFrom(p);if(e)mk(e)}}
+  else if(m==='seg'){if(!T.a){const r=segPick(raw);if(r){T.a=r.a;T.b=r.b;T.seg={a:r.a,b:r.b}}else toast('লাইনের উপর ট্যাপ করুন')}else{const e=ldimFrom(p);if(e)mk(e)}}
+  else if(m==='a2'){if(!T.s1){const r=segPick(raw);if(r){T.s1={a:r.a,b:r.b};T.seg=T.s1}else toast('লাইনের উপর ট্যাপ করুন')}else if(!T.s2){const r=segPick(raw);if(!r)return toast('লাইনের উপর ট্যাপ করুন');if(!inter(T.s1.a,T.s1.b,r.a,r.b))return toast('দুটি লাইন সমান্তরাল — কোণ হয় না');T.s2={a:r.a,b:r.b}}else{const e=adimFrom(p);if(e)mk(e)}}
+  else{if(!T.c)T.c=p;else if(!T.p1){if(dist(p,T.c)>0)T.p1=p}else if(!T.p2){if(dist(p,T.c)>0)T.p2=p}else{const e=adimFrom(p);if(e)mk(e)}}}
+function eraseTap(raw){const m=inp.eM;
+  if(m==='box'){if(!T.b1){T.b1=raw;return}const ids=selBox(T.b1,raw);T.b1=null;if(!ids.length)return toast('বক্সে কিছু পড়েনি');push();delEnts(ids);toast(`${bn(ids.length)}টি মুছে ফেলা হয়েছে`);return}
+  if(m==='whole'){const e=pick(raw);if(e){push();delEnts(grpOf(e));toast('মুছে ফেলা হয়েছে')}return}
+  trimAt(raw,m==='seg')}
+function cutParams(src,i,a,b){const ts=[];const add=t=>{if(t>1e-7&&t<1-1e-7)ts.push(t)};
+  for(const e of st.ents){if(!visE(e))continue;
+    if(e.t==='poly')segs(e).forEach(([c,d],j)=>{if(e===src&&j===i)return;const t=segX(a,b,c,d);if(t!=null)add(t)});
+    else if(e.t==='circ')circX(a,b,e.c,e.r).forEach(add)}
+  return ts}
+function trimAt(raw,whole){const sp=segPick(raw);if(!sp){const e=pick(raw);if(e&&e.t!=='poly')return toast('এটা কাটা যায় না — “পুরো বস্তু” দিয়ে মুছুন');return toast('লাইনের উপর ট্যাপ করুন')}
+  const {e,i,a,b}=sp,Pn=e.pts,n=Pn.length;let t0=0,t1=1;
+  if(!whole){const tp=proj(raw,a,b).t;for(const t of cutParams(e,i,a,b)){if(t<tp&&t>t0)t0=t;if(t>tp&&t<t1)t1=t}}
+  const pt=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];const parts=[];
+  if(e.closed){const q=[];if(t1<1-1e-9)q.push(pt(t1));for(let k=1;k<=n;k++)q.push(Pn[(i+k)%n]);if(t0>1e-9)q.push(pt(t0));parts.push(q)}
+  else{const A=Pn.slice(0,i+1);if(t0>1e-9)A.push(pt(t0));const B=Pn.slice(i+1);if(t1<1-1e-9)B.unshift(pt(t1));parts.push(A,B)}
+  push();delEnts([e.id]);for(const q of parts)if(q.length>=2&&plen({pts:q})>1e-6)addEnt({t:'poly',pts:q,closed:false,l:e.l});
+  toast(whole?'অংশটি মুছে ফেলা হয়েছে':`কাটা হয়েছে: ${ftT(dist(pt(t0),pt(t1)))}`)}
+function sim(s1,d1,s2,d2,scale){const ls=dist(s1,s2),ld=dist(d1,d2);if(ls<1e-9||ld<1e-9)return null;const th=ang(d1,d2)-ang(s1,s2),k=scale?ld/ls:1;return {th,k,fn:p=>{const r=rotP(p,s1,th);return [d1[0]+(r[0]-s1[0])*k,d1[1]+(r[1]-s1[1])*k]}}}
+function applyXf(fn,rd,k,copy){push();if(!copy)for(const id of selImg){const m=imgs().find(x=>x.id===id);if(!m||m.lock)continue;const t=fn([m.tx,m.ty]);m.tx=t[0];m.ty=t[1];m.rot+=rd;m.s*=k;m.fp=m.s*st.ftpp}
+  if(copy){const gm={};for(const id of [...sel]){const e=ent(id);if(e){const c=xf(e,fn,rd,k);delete c.id;c.l=e.l;if(e.g)c.g=gm[e.g]||(gm[e.g]=newG());addEnt(c)}}}else st.ents=st.ents.map(e=>sel.has(e.id)?xf(e,fn,rd,k):e);save()}
+function applyMove(dx,dy){const fn=p=>[p[0]+dx,p[1]+dy];if(tool==='copy'){applyXf(fn,0,1,true);toast('কপি হয়েছে')}else{applyXf(fn,0,1);T.step='base';T.b=null;toast('সরানো হয়েছে: '+ftT(Math.hypot(dx,dy)))}}
+function applyRot(a){applyXf(p=>rotP(p,T.b,a),a,1,inp.rC);toast(`${dms(a)} ঘোরানো হয়েছে`);T.step='base';T.b=null}
+function applyScale(k){const b=T.b;applyXf(p=>[b[0]+(p[0]-b[0])*k,b[1]+(p[1]-b[1])*k],0,k,inp.rC);toast(`স্কেল ${f2(k)} গুণ করা হয়েছে`);T.step='base';T.b=null}
+function doOffset(p){const e=ent(T.e);const D=num(inp.oD);if(!(D>0))return toast('দূরত্ব লিখুন');const d=D/st.ftpp;if(!e)return;push();
+  if(e.t==='circ'){const r=dist(p,e.c)>e.r?e.r+d:e.r-d;if(r<=0)return toast('বৃত্ত খুব ছোট');addEnt({t:'circ',c:e.c.slice(),r,l:e.l})}
+  else{const r=nearSeg(e,p);const {a,b}=r;const cr=(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);addEnt({t:'poly',pts:offPoly(e.pts,e.closed,(cr>=0?1:-1)*d),closed:e.closed,l:e.l})}
+  T.step='obj';T.e=null;toast('অফসেট হয়েছে')}
+function divCalc(){const e=ent(T.e);if(!e)return;let A=num(inp.dvA);if(!(A>0))return toast('পরিমাণ লিখুন');const u0=inp.dvU||'sh';A*=u0==='sh'?435.6:u0==='ac'?43560:1;const At=A/(st.ftpp*st.ftpp),tot=parea(e.pts);
+  if(At>=tot)return toast('মোট জমির চেয়ে বেশি দিয়েছেন');
+  const Pp=e.pts,a=Pp[T.k],b=Pp[(T.k+1)%Pp.length],L=dist(a,b),u=[(b[0]-a[0])/L,(b[1]-a[1])/L];let n=[-u[1],u[0]];const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],eps=Math.max(L*1e-3,.01);
+  if(!inPoly([m[0]+n[0]*eps,m[1]+n[1]*eps],Pp))n=[-n[0],-n[1]];
+  const pr=Pp.map(p=>(p[0]-a[0])*n[0]+(p[1]-a[1])*n[1]);let lo=Math.min(...pr),hi=Math.max(...pr);
+  for(let i=0;i<70;i++){const md=(lo+hi)/2;if(parea(clipHP(Pp,a,n,md))<At)lo=md;else hi=md}
+  const d=(lo+hi)/2,ts=[];for(let i=0;i<Pp.length;i++){const p=Pp[i],q=Pp[(i+1)%Pp.length];const fp=(p[0]-a[0])*n[0]+(p[1]-a[1])*n[1]-d,fq=(q[0]-a[0])*n[0]+(q[1]-a[1])*n[1]-d;if((fp<=0&&fq>0)||(fp>0&&fq<=0)){const t=fp/(fp-fq);const x=[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];ts.push((x[0]-a[0])*u[0]+(x[1]-a[1])*u[1])}}
+  if(ts.length<2)return toast('হিসাব করা গেল না');const t0=Math.min(...ts),t1=Math.max(...ts);const pt=t=>[a[0]+u[0]*t+n[0]*d,a[1]+u[1]*t+n[1]*d];
+  T.cut=[pt(t0),pt(t1)];T.dv={a,n,d};const p1=parea(clipHP(Pp,a,n,d));
+  T.res=`আলাদা অংশ: <b>${f2(sh(p1))} শতক</b> · বাকি: ${f2(sh(tot-p1))} শতক · বাহু থেকে দূরত্ব: <b>${ftT(Math.abs(d))}</b> · কাটা লাইন: ${ftT(dist(T.cut[0],T.cut[1]))}`;req()}
+function divApply(){const e=ent(T.e);if(!e||!T.cut)return;push();addEnt({t:'poly',pts:T.cut,closed:false,l:isArea(e)?st.cur:e.l});
+  if(inp.dvP){const {a,n,d}=T.dv;const A=clipHP(e.pts,a,n,d),B=clipHP(e.pts,a,[-n[0],-n[1]],-d);if(A.length>2)addEnt({t:'poly',pts:A,closed:true,l:areaLayer()});if(B.length>2)addEnt({t:'poly',pts:B,closed:true,l:areaLayer()})}
+  toast('ভাগের লাইন বসানো হয়েছে');T={pts:[],step:'obj'}}
+function joinSel(){const ps=[...sel].map(ent).filter(e=>e&&e.t==='poly'&&!e.closed);if(ps.length<2)return;const r=joinList(ps,Math.max(3,12/view.z));if(!r)return toast('প্রান্তগুলো মিলছে না');push();delEnts(r.used);const e=addEnt({t:'poly',pts:r.pts,closed:r.closed,l:ps[0].l});sel.clear();sel.add(e.id);toast(`${bn(r.used.length)}টি জোড়া লাগানো হয়েছে`)}
+function joinList(ps,tol){let ch=ps[0].pts.slice();const used=[ps[0].id];let rest=ps.slice(1),prog=true;
+  while(rest.length&&prog){prog=false;for(let i=0;i<rest.length;i++){const q=rest[i].pts,a=ch[0],b=ch[ch.length-1],c=q[0],d=q[q.length-1];
+    if(dist(b,c)<=tol)ch=ch.concat(q.slice(1));else if(dist(b,d)<=tol)ch=ch.concat(q.slice(0,-1).reverse());else if(dist(a,d)<=tol)ch=q.slice(0,-1).concat(ch);else if(dist(a,c)<=tol)ch=q.slice(1).reverse().concat(ch);else continue;
+    used.push(rest[i].id);rest.splice(i,1);prog=true;break}}
+  if(used.length<2)return null;let closed=false;if(ch.length>3&&dist(ch[0],ch[ch.length-1])<=tol){ch.pop();closed=true}return {pts:ch,closed,used}}
+
+/* ---------- plot trace (tap inside a parcel) ---------- */
+// Otsu: the natural split between paper and ink in this part of the map; a slider value darker than this is capped to it
+function autoTh(d,N,th){const h=new Float64Array(256);for(let i=0,j=0;i<N;i++,j+=4)h[(d[j]*77+d[j+1]*150+d[j+2]*29)>>8]++;let sum=0;for(let i=0;i<256;i++)sum+=i*h[i];let sB=0,wB=0,best=0,bt=th;for(let t=0;t<256;t++){wB+=h[t];if(!wB)continue;const wF=N-wB;if(!wF)break;sB+=t*h[t];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)**2;if(v>best){best=v;bt=t}}return Math.min(th,bt+4)}
+function dil(D,Wd,Hd,g){if(g<=0)return D;const Tm=new Uint8Array(Wd*Hd),O=new Uint8Array(Wd*Hd);
+  for(let y=0;y<Hd;y++){const r=y*Wd;let c=0;for(let x=0;x<Wd+g;x++){if(x<Wd)c+=D[r+x];if(x-2*g-1>=0)c-=D[r+x-2*g-1];const cx=x-g;if(cx>=0&&cx<Wd)Tm[r+cx]=c>0?1:0}}
+  for(let x=0;x<Wd;x++){let c=0;for(let y=0;y<Hd+g;y++){if(y<Hd)c+=Tm[y*Wd+x];if(y-2*g-1>=0)c-=Tm[(y-2*g-1)*Wd+x];const cy=y-g;if(cy>=0&&cy<Hd)O[cy*Wd+x]=c>0?1:0}}
+  return O}
+/* shared edges: where a new outline runs along an existing line, reuse that line's exact vertices */
+function paramOn(E,p){let c=0,best=null;for(const [a,b] of segs(E)){const l=dist(a,b);const pr=proj(p,a,b);const t=Math.max(0,Math.min(1,pr.t));const q=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];const d=dist(p,q);if(!best||d<best.d)best={d,s:c+t*l,q};c+=l}return best}
+function cumOf(E){const c=[0];let s=0;const P=E.pts;for(let i=1;i<P.length;i++){s+=dist(P[i-1],P[i]);c.push(s)}const Lt=E.closed?s+dist(P[P.length-1],P[0]):s;return {c,Lt}}
+function along(E,pa,pb,pm){const {c,Lt}=cumOf(E),P=E.pts,out=[];
+  if(E.closed){const fw=((pm-pa+Lt)%Lt)<((pb-pa+Lt)%Lt);const span=fw?(pb-pa+Lt)%Lt:(pa-pb+Lt)%Lt;
+    P.forEach((v,i)=>{const d=fw?(c[i]-pa+Lt)%Lt:(pa-c[i]+Lt)%Lt;if(d>1e-6&&d<span-1e-6)out.push([d,v])})}
+  else{const fw=pb>=pa;P.forEach((v,i)=>{if(fw?(c[i]>pa+1e-6&&c[i]<pb-1e-6):(c[i]<pa-1e-6&&c[i]>pb+1e-6))out.push([fw?c[i]-pa:pa-c[i],v])})}
+  return out.sort((x,y)=>x[0]-y[0]).map(x=>x[1].slice())}
+/* simplify a traced path: keep every marked corner (where lines meet), straight line between corners unless the line really bends */
+function smooth(seg,k){if(k<1||seg.length<5)return seg;const o=[seg[0]];for(let i=1;i<seg.length-1;i++){const r=Math.min(k,i,seg.length-1-i);let x=0,y=0;for(let j=i-r;j<=i+r;j++){x+=seg[j][0];y+=seg[j][1]}o.push([x/(2*r+1),y/(2*r+1)])}o.push(seg[seg.length-1]);return o}
+let SMK=2;
+function simp(P,fx,tol,sTol){const keep=[0];for(let i=1;i<P.length-1;i++)if(fx[i])keep.push(i);keep.push(P.length-1);
+  const out=[P[0]];for(let k=0;k<keep.length-1;k++){const a=keep[k],b=keep[k+1];if(b<=a)continue;const seg=P.slice(a,b+1);
+    let md=0;for(const q of seg)md=Math.max(md,segD(q,seg[0],seg[seg.length-1]));
+    const r=md<=sTol?[seg[0],seg[seg.length-1]]:dp(smooth(seg,SMK),tol);for(let j=1;j<r.length;j++)out.push(r[j])}
+  return out}
+function simpClosed(P,fx,tol,sTol){let s0=fx.findIndex(Boolean);if(s0<0){const r=dp([...P,P[0]],tol);r.pop();return r}
+  const Q=P.slice(s0).concat(P.slice(0,s0)),F=fx.slice(s0).concat(fx.slice(0,s0));Q.push(Q[0]);F.push(true);const r=simp(Q,F,tol,sTol);r.pop();return r}
+function shareFit(cont,fx,tol,sTol){
+  const st2=Math.max(3,sTol*1.2);let x0=1e18,y0=1e18,x1=-1e18,y1=-1e18;for(const p of cont){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
+  const C=st.ents.filter(o=>o.t==='poly'&&visE(o)&&o.pts.length>1&&o.pts.some(()=>true)&&(()=>{let a=1e18,b=1e18,c=-1e18,d=-1e18;for(const q of o.pts){a=Math.min(a,q[0]);b=Math.min(b,q[1]);c=Math.max(c,q[0]);d=Math.max(d,q[1])}return !(c<x0-st2||a>x1+st2||d<y0-st2||b>y1+st2)})());
+  const closeDP=()=>simpClosed(cont,fx,tol,sTol);
+  if(!C.length)return closeDP();
+  const lab=cont.map(p=>{let k=-1,bd=st2;C.forEach((e,j)=>{const r=nearSeg(e,p);if(r&&r.d<bd){bd=r.d;k=j}});return k});
+  const n=cont.length;
+  // short shared runs are only crossings/touches: treat as free
+  let start=lab.findIndex(k=>k<0);
+  if(start<0){return C[lab[0]].pts.map(q=>q.slice())}
+  const order=[];for(let i=0;i<n;i++)order.push((start+i)%n);
+  const runs=[];for(const i of order){const k=lab[i];const r=runs[runs.length-1];if(r&&r.k===k)r.ix.push(i);else runs.push({k,ix:[i]})}
+  for(const r of runs)if(r.k>=0&&r.ix.length<5)r.k=-1;
+  const mr=[];for(const r of runs){const l=mr[mr.length-1];if(l&&l.k===r.k)l.ix.push(...r.ix);else mr.push({k:r.k,ix:r.ix.slice()})}
+  if(mr.every(r=>r.k<0))return closeDP();
+  const out=[];
+  const snapV=(E,q)=>{let b=null,bd=st2*1.6;for(const v of E.pts){const d=dist(v,q);if(d<bd){bd=d;b=v}}return b?b.slice():q};
+  for(const r of mr){const P=r.ix.map(i=>cont[i]);
+    if(r.k<0){const F=r.ix.map(i=>fx[i]);F[0]=F[F.length-1]=true;out.push(...simp(P,F,tol,sTol))}
+    else{const E=C[r.k];const a=paramOn(E,P[0]),b=paramOn(E,P[P.length-1]),m=paramOn(E,P[P.length>>1]);
+      out.push(snapV(E,a.q),...along(E,a.s,b.s,m.s),snapV(E,b.q))}}
+  const res=[];for(const p of out)if(!res.length||dist(res[res.length-1],p)>1e-6)res.push(p);
+  // tidy: drop free points that sit right on a reused vertex
+  return res.filter((p,i)=>{const q=res[(i+1)%res.length];return dist(p,q)>.3||i===res.length-1})}
+function plotTrace(w){const IMG=imageAt(w);if(!IMG)return toast(imgs().length?'ইমেজের ভিতরে ট্যাপ করুন':'আগে ইমেজ আপলোড করুন');const SC=IMG.s,LP=toL(IMG,w);
+  const th=+inp.tTh||120,g=Math.round(+inp.tG||0),R=1100;const sx=Math.round(LP[0]),sy=Math.round(LP[1]);
+  if(sx<0||sy<0||sx>=IMG.w||sy>=IMG.h)return toast('ইমেজের ভিতরে ট্যাপ করুন');
+  const x0=Math.max(0,sx-R),y0=Math.max(0,sy-R),x1=Math.min(IMG.w,sx+R),y1=Math.min(IMG.h,sy+R),Wd=x1-x0,Hd=y1-y0,N=Wd*Hd;
+  let d;try{d=IMC[IMG.id].cv.getContext('2d').getImageData(x0,y0,Wd,Hd).data}catch(e){return toast('ইমেজ পড়া যাচ্ছে না')}
+  const thE=autoTh(d,N,th);const D=new Uint8Array(N);for(let i=0,j=0;i<N;i++,j+=4)D[i]=((d[j]*77+d[j+1]*150+d[j+2]*29)>>8)<thE?1:0;
+  const lx=sx-x0,ly=sy-y0;
+  let cDr=0;for(let i=0;i<N;i++)cDr+=D[i];
+  const Lb=new Uint8Array(N),Q=new Int32Array(N);let qh=0,qt=0,edge=false,seed=-1,Sk=null,lw=3,DgK=null;
+  const fill=()=>{Lb.fill(0);qh=0;qt=0;edge=false;Lb[seed]=1;Q[qt++]=seed;
+  while(qh<qt){const i=Q[qh++],x=i%Wd,y=(i-x)/Wd;if(x===0||y===0||x===Wd-1||y===Hd-1)edge=true;
+    if(x>0){const n=i-1;if(!Lb[n]&&!Sk[n]){Lb[n]=1;Q[qt++]=n}}if(x<Wd-1){const n=i+1;if(!Lb[n]&&!Sk[n]){Lb[n]=1;Q[qt++]=n}}
+    if(y>0){const n=i-Wd;if(!Lb[n]&&!Sk[n]){Lb[n]=1;Q[qt++]=n}}if(y<Hd-1){const n=i+Wd;if(!Lb[n]&&!Sk[n]){Lb[n]=1;Q[qt++]=n}}}};
+  const small=Math.max(80,Math.round(Math.min(Wd,Hd)*.2));
+  // if the area is closed only by small loose strokes (a plot number like ৬ or ৪), ignore those strokes and fill again
+  const tryFace=()=>{for(let pass=0;pass<4;pass++){fill();if(edge)return;
+    const bnd=new Set();for(let k=0;k<qt;k++){const i=Q[k],x=i%Wd,y=(i-x)/Wd;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<Wd&&Y<Hd&&Sk[Y*Wd+X])bnd.add(Y*Wd+X)}}
+    const seen=new Set(),comps=[];let allSmall=true;
+    for(const b0 of bnd){if(seen.has(b0))continue;const cp=[b0];seen.add(b0);let bx0=1e9,by0=1e9,bx1=-1,by1=-1,big=false;
+      for(let h=0;h<cp.length;h++){const i=cp[h],x=i%Wd,y=(i-x)/Wd;bx0=Math.min(bx0,x);bx1=Math.max(bx1,x);by0=Math.min(by0,y);by1=Math.max(by1,y);
+        if(cp.length>small*8||bx1-bx0>small||by1-by0>small){big=true;break}
+        for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=Wd||Y>=Hd)continue;const n=Y*Wd+X;if(Sk[n]&&!seen.has(n)){seen.add(n);cp.push(n)}}}
+      if(big){allSmall=false;break}comps.push(cp)}
+    if(!allSmall||!comps.length)return;
+    for(const cp of comps)for(const i of cp)Sk[i]=0}};
+  const around=()=>{let a=1e9,b=1e9,c=-1,d=-1;for(let k=0;k<qt;k++){const i=Q[k],x=i%Wd,y=(i-x)/Wd;if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>d)d=y}return lx>a&&lx<c&&ly>b&&ly<d};
+  // one attempt with a given gap-closing value: 'ok' | 'leak' | 'none'
+  const attempt=gg=>{const Dg=dil(D,Wd,Hd,gg);DgK=Dg;Sk=Dg.slice();thin(Sk,Wd,Hd,0,0,Wd-1,Hd-1);
+    let cS=0;for(let i=0;i<N;i++)cS+=Sk[i];lw=Math.max(1.5,cS?cDr/cS:3);
+    const t0=ly*Wd+lx;
+    if(!Dg[t0]&&!Sk[t0]){seed=t0;tryFace();return edge?'leak':(qt>=6?'ok':'none')}
+    // tapped on a black mark (a number or the line): look only a little around it, and the area must surround the tap
+    const minFace=Math.round((lw*3)**2),rmax=Math.max(20,lw*8),stp=Math.max(2,lw*.7),bad=new Uint8Array(N);
+    for(let r=stp;r<=rmax;r+=stp)for(let a=0;a<16;a++){const cx=Math.round(lx+r*Math.cos(a*Math.PI/8)),cy=Math.round(ly+r*Math.sin(a*Math.PI/8));
+      if(cx<1||cy<1||cx>=Wd-1||cy>=Hd-1)continue;const c=cy*Wd+cx;if(Dg[c]||Sk[c]||bad[c])continue;
+      seed=c;tryFace();if(edge)return 'leak';if(qt>=minFace&&around())return 'ok';for(let k=0;k<qt;k++)bad[Q[k]]=1}
+    return 'none'};
+  // start with a small gap value (big values make lines swallow small plots and numbers); go up only if the plot leaks
+  const g0=Math.min(g,2);let res=attempt(g0);
+  if(res==='leak'){for(let gg=g0+1;gg<=Math.max(g,2)+2&&res==='leak';gg++)res=attempt(gg)}
+  else if(res==='none'){for(let gg=g0-1;gg>=0&&res==='none';gg--)res=attempt(gg)}
+  if(res!=='ok')return toast(res==='leak'?'সীমানা খোলা — দাগে ফাঁক আছে; “ফাঁক বন্ধ” বাড়ান':'প্লট পাওয়া যায়নি — প্লটের ভিতরের সাদা জায়গায় ট্যাপ করুন, বা “কালোর সীমা” কমান');
+  // add the skeleton pixels that touch the parcel, so the outline runs exactly on the line centre
+  for(let k=0;k<qt;k++){const i=Q[k],x=i%Wd,y=(i-x)/Wd;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=Wd||Y>=Hd)continue;const n=Y*Wd+X;if(Sk[n]&&!Lb[n])Lb[n]=3}}
+  for(let i=0;i<N;i++)if(Lb[i]===3)Lb[i]=1;
+  let st0=-1;for(let i=0;i<N;i++)if(Lb[i]===1){st0=i;break}
+  const DX=[-1,-1,0,1,1,1,0,-1],DY=[0,-1,-1,-1,0,1,1,1];
+  const inR=(x,y)=>x>=0&&y>=0&&x<Wd&&y<Hd&&Lb[y*Wd+x]===1;
+  const dirOf=(dx,dy)=>{for(let k=0;k<8;k++)if(DX[k]===dx&&DY[k]===dy)return k;return 0};
+  let px=st0%Wd,py=(st0-px)/Wd;const sX=px,sY=py;let bdir=0;const cont=[[px,py]];
+  for(let it=0;it<400000;it++){let found=false;
+    for(let i=1;i<=8;i++){const k=(bdir+i)%8,qx=px+DX[k],qy=py+DY[k];if(inR(qx,qy)){const pk=(bdir+i-1)%8,bx=px+DX[pk],by=py+DY[pk];bdir=dirOf(bx-qx,by-qy);px=qx;py=qy;found=true;break}}
+    if(!found)break;if(px===sX&&py===sY)break;cont.push([px,py])}
+  if(cont.length<4)return toast('সীমানা পাওয়া যায়নি');
+  // a number or a stray line touching the boundary makes the outline go out and come back to the same pixel: cut those detours
+  const cutEx=arr=>{const cap=arr.length*.45,out=[],at=new Map();for(const p of arr){const k=p[1]*Wd+p[0];const j=at.get(k);
+      if(j!=null&&out.length-j<=cap){for(let r=j+1;r<out.length;r++)at.delete(out[r][1]*Wd+out[r][0]);out.length=j+1}else{at.set(k,out.length);out.push(p)}}return out};
+  let cc=cutEx(cont);cc=cutEx(cc.slice(cc.length>>1).concat(cc.slice(0,cc.length>>1)));
+  if(cc.length<4)return toast('সীমানা পাওয়া যায়নি');
+  // a number touching the line makes the outline go round it: if the straight path between two outline points runs along
+  // the black line itself, take the straight path (a real plot corner never has black line across its inside)
+  const SkN=dil(Sk,Wd,Hd,Math.max(1,Math.round(lw*.45)));
+  const darkFr=(a,b)=>{const L=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])));let c=0;for(let t=0;t<=L;t++){const x=Math.round(a[0]+(b[0]-a[0])*t/L),y=Math.round(a[1]+(b[1]-a[1])*t/L);if(SkN[y*Wd+x])c++}return c/(L+1)};
+  const fixN=arr=>{const n=arr.length,out=[],span=Math.min(Math.round(n*.35),Math.round(lw*30));let i=0;
+    while(i<n){out.push(arr[i]);let best=-1,pl=0;
+      for(let j=i+1;j<Math.min(n,i+span);j++){pl+=Math.hypot(arr[j][0]-arr[j-1][0],arr[j][1]-arr[j-1][1]);if(pl>lw*16)break;if(j-i<4)continue;
+        const ch=Math.hypot(arr[j][0]-arr[i][0],arr[j][1]-arr[i][1]);if(pl>ch*1.4&&pl-ch>lw*1.2&&darkFr(arr[i],arr[j])>=.93)best=j}
+      if(best>0){const a=arr[i],b=arr[best],L=Math.round(Math.hypot(b[0]-a[0],b[1]-a[1]));for(let t=1;t<L;t++)out.push([Math.round(a[0]+(b[0]-a[0])*t/L),Math.round(a[1]+(b[1]-a[1])*t/L)]);i=best}else i++}
+    return out};
+  cc=fixN(cc);cc=fixN(cc.slice(cc.length>>1).concat(cc.slice(0,cc.length>>1)));
+  cont.length=0;cont.push(...cc);
+  // corners = skeleton junctions (where 3 or more lines meet) on the outline
+  const okS=(X,Y)=>X>=0&&Y>=0&&X<Wd&&Y<Hd&&Sk[Y*Wd+X];
+  const RG=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]];
+  const jn=([x,y])=>{if(!Sk[y*Wd+x])return false;const r=RG.map(([dx,dy])=>okS(x+dx,y+dy)?1:0);let a=0;for(let k=0;k<8;k++)if(!r[k]&&r[(k+1)%8])a++;return a>=3};
+  const J=cont.map(jn),fx=new Array(cont.length).fill(false),n=cont.length;
+  // one corner per cluster of junction pixels (middle of the cluster)
+  for(let i=0;i<n;i++){if(!J[i]||J[(i-1+n)%n])continue;let j=i;while(J[(j+1)%n]&&j-i<n)j++;fx[((i+j)>>1)%n]=true}
+  if(J.every(Boolean))fx.fill(false);
+  {let last=-1,first=-1;for(let i=0;i<n;i++){if(!fx[i])continue;if(last>=0&&Math.hypot(cont[i][0]-cont[last][0],cont[i][1]-cont[last][1])<lw*1.3){fx[i]=false;continue}if(first<0)first=i;last=i}
+   if(first>=0&&last>first&&Math.hypot(cont[first][0]-cont[last][0],cont[first][1]-cont[last][1])<lw*1.3)fx[last]=false}
+  const m=Math.max(.2,+inp.tB||1);const tol=Math.max(.9,lw*.16*m),sTol=Math.max(1.2,lw*.28*m);SMK=Math.max(1,Math.round(lw*.45));
+  const lwW=lw*SC;let pts=shareFit(cont.map(([x,y])=>toW(IMG,[x+x0+.5,y+y0+.5])),fx,tol*SC,sTol*SC);
+  if(pts.length>2&&dist(pts[0],pts[pts.length-1])<1e-6)pts.pop();
+  if(pts.length<3)return toast('সীমানা পাওয়া যায়নি');
+  // tidy tiny zig-zags near corners: merge points closer than half a line width, drop sharp short spikes (old shared corners are kept)
+  {const old=new Set();for(const o of st.ents)if(o.t==='poly'&&visE(o))for(const q of o.pts)old.add(q[0]+','+q[1]);const isOld=q=>old.has(q[0]+','+q[1]);
+   for(let rep=0;rep<3;rep++){let ch=false;
+    for(let i=0;i<pts.length&&pts.length>3;i++){const j=(i+1)%pts.length;if(dist(pts[i],pts[j])<lwW*.6){const di=isOld(pts[j])&&!isOld(pts[i])?i:j;pts.splice(di,1);ch=true;i--}}
+    for(let i=0;i<pts.length&&pts.length>3;i++){const a=pts[(i-1+pts.length)%pts.length],b=pts[i],c=pts[(i+1)%pts.length];if(isOld(b))continue;const l1=dist(a,b),l2=dist(b,c);if(Math.min(l1,l2)>lwW*1.6)continue;
+      const v1=[a[0]-b[0],a[1]-b[1]],v2=[c[0]-b[0],c[1]-b[1]];const cs=(v1[0]*v2[0]+v1[1]*v2[1])/(l1*l2||1);if(cs>.82){pts.splice(i,1);ch=true;i--}}
+    if(!ch)break}}
+  if(pts.length<3)return toast('সীমানা পাওয়া যায়নি');
+  const ar=parea(pts);const ex=st.ents.find(o=>o.t==='poly'&&o.closed&&(visE(o)||isArea(o))&&o.pts.length>2&&inPoly(w,o.pts)&&Math.abs(parea(o.pts)-ar)<ar*.03);if(ex){if(visE(ex)){sel.clear();sel.add(ex.id)}req();return toast('এই প্লট আগেই আঁকা আছে · '+f2(sh(parea(ex.pts)))+' শতক')}
+  push();
+  // the whole plot is kept (hidden) for area, division and labels; only the boundary parts not drawn yet become visible lines
+  addEnt({t:'poly',pts:pts.map(q=>q.slice()),closed:true,l:areaLayer()});
+  const np=pts.length,eps=.75,vis=st.ents.filter(o=>o.t==='poly'&&visE(o)&&o.pts.length>1);
+  const cov=(a,b)=>{const mm=[(a[0]+b[0])/2,(a[1]+b[1])/2];for(const o of vis)for(const [c,d] of segs(o))if(segD(a,c,d)<eps&&segD(b,c,d)<eps&&segD(mm,c,d)<eps)return true;return false};
+  const nw=pts.map((q,i)=>!cov(q,pts[(i+1)%np]));let added=0;
+  if(nw.every(Boolean)){addEnt({t:'poly',pts,closed:true});added=np}
+  else if(nw.some(Boolean)){let s0=nw.findIndex(v=>!v);for(let k=1;k<=np;k++){const i=(s0+k)%np;if(!nw[i])continue;const run=[pts[i]];let j=i;while(nw[j%np]&&run.length<=np){run.push(pts[(j+1)%np]);j++;added++}k+=j-i;addEnt({t:'poly',pts:run,closed:false})}}
+  if(inp.tL){const al=areaLines(ar);if(al.length){const h=num(inp.plH)/st.ftpp||14/view.z;addEnt({t:'text',p:[w[0],w[1]+h*.35-(al.length-1)*h*.7],s:al.join('\n'),h,rot:0,al:'c'})}}
+  toast(`প্লট তৈরি · ${f2(sh(ar))} শতক · ${acT(ar)} একর${added<np?' · আগের দাগের সাথে মিলেছে, নতুন দাগ শুধু বাকি অংশে':''}`)}
+
+/* ---------- auto trace ---------- */
+const D8=[[0,-1],[1,0],[0,1],[-1,0],[1,-1],[1,1],[-1,1],[-1,-1]];
+function thin(B,Wd,Hd,x0,y0,x1,y1){let list=[];for(let y=Math.max(1,y0);y<=Math.min(Hd-2,y1);y++)for(let x=Math.max(1,x0);x<=Math.min(Wd-2,x1);x++){const i=y*Wd+x;if(B[i])list.push(i)}
+  let ch=true,it=0;while(ch&&it<120){ch=false;for(let step=0;step<2;step++){const del=[];
+    for(const i of list){if(!B[i])continue;const p2=B[i-Wd],p3=B[i-Wd+1],p4=B[i+1],p5=B[i+Wd+1],p6=B[i+Wd],p7=B[i+Wd-1],p8=B[i-1],p9=B[i-Wd-1];
+      const s=p2+p3+p4+p5+p6+p7+p8+p9;if(s<2||s>6)continue;
+      const a=(!p2&&p3)+(!p3&&p4)+(!p4&&p5)+(!p5&&p6)+(!p6&&p7)+(!p7&&p8)+(!p8&&p9)+(!p9&&p2);if(a!==1)continue;
+      if(step===0){if(p2&&p4&&p6)continue;if(p4&&p6&&p8)continue}else{if(p2&&p4&&p8)continue;if(p2&&p6&&p8)continue}
+      del.push(i)}
+    for(const i of del)B[i]=0;if(del.length)ch=true}
+    list=list.filter(i=>B[i]);it++}}
+function doTrace(w){const IMG=imageAt(w);if(!IMG)return toast(imgs().length?'ইমেজের ভিতরে ট্যাপ করুন':'আগে ইমেজ আপলোড করুন');const SC=IMG.s,LP=toL(IMG,w);
+  const th=+inp.tTh||120,R=900;const sx=Math.round(LP[0]),sy=Math.round(LP[1]);
+  if(sx<0||sy<0||sx>=IMG.w||sy>=IMG.h)return toast('ইমেজের ভিতরে ট্যাপ করুন');
+  const x0=Math.max(0,sx-R),y0=Math.max(0,sy-R),x1=Math.min(IMG.w,sx+R),y1=Math.min(IMG.h,sy+R),Wd=x1-x0,Hd=y1-y0,N=Wd*Hd;
+  let d;try{d=IMC[IMG.id].cv.getContext('2d').getImageData(x0,y0,Wd,Hd).data}catch(e){return toast('ইমেজ পড়া যাচ্ছে না')}
+  const thE=autoTh(d,N,th);const B=new Uint8Array(N);for(let i=0,j=0;i<N;i++,j+=4)B[i]=(d[j+3]>40&&((d[j]*77+d[j+1]*150+d[j+2]*29)>>8)<thE)?1:0;
+  const lx=sx-x0,ly=sy-y0,rr=Math.max(4,Math.round(26/view.z));let best=-1,bd=1e18;
+  for(let y=Math.max(0,ly-rr);y<=Math.min(Hd-1,ly+rr);y++)for(let x=Math.max(0,lx-rr);x<=Math.min(Wd-1,lx+rr);x++){if(B[y*Wd+x]){const q=(x-lx)**2+(y-ly)**2;if(q<bd){bd=q;best=y*Wd+x}}}
+  if(best<0)return toast('কাছে কালো দাগ পাওয়া যায়নি — “কালোর সীমা” বাড়ান');
+  const C=new Uint8Array(N);C[best]=1;const stk=[best];let bx0=Wd,by0=Hd,bx1=0,by1=0;
+  while(stk.length){const i=stk.pop(),x=i%Wd,y=(i-x)/Wd;if(x<bx0)bx0=x;if(x>bx1)bx1=x;if(y<by0)by0=y;if(y>by1)by1=y;
+    for(const [dx,dy] of D8){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=Wd||Y>=Hd)continue;const n=Y*Wd+X;if(B[n]&&!C[n]){C[n]=1;stk.push(n)}}}
+  let cC0=0;for(let y=by0;y<=by1;y++)for(let x=bx0;x<=bx1;x++)cC0+=C[y*Wd+x];
+  thin(C,Wd,Hd,bx0,by0,bx1,by1);
+  let cC1=0;for(let y=by0;y<=by1;y++)for(let x=bx0;x<=bx1;x++)cC1+=C[y*Wd+x];const lw=Math.max(1.5,cC1?cC0/cC1:3);
+  const S=C;const ok=(X,Y)=>X>=0&&Y>=0&&X<Wd&&Y<Hd&&S[Y*Wd+X];
+  let s=-1;bd=1e18;for(let y=by0;y<=by1;y++)for(let x=bx0;x<=bx1;x++){if(S[y*Wd+x]){const q=(x-lx)**2+(y-ly)**2;if(q<bd){bd=q;s=y*Wd+x}}}
+  if(s<0)return toast('ট্রেস করা গেল না');
+  const nb=i=>{const x=i%Wd,y=(i-x)/Wd,r=[];for(const [dx,dy] of D8)if(ok(x+dx,y+dy))r.push((y+dy)*Wd+x+dx);return r};
+  const xy=i=>[i%Wd,(i-i%Wd)/Wd];
+  const vis=new Uint8Array(N);vis[s]=1;const stopJ=!!inp.tJ;
+  const adj=(m,n)=>{const [mx,my]=xy(m),[nx,ny]=xy(n);return Math.abs(mx-nx)<=1&&Math.abs(my-ny)<=1};
+  function walk(first){const path=[];let cur=first;
+    while(cur>=0&&path.length<60000){path.push(cur);vis[cur]=1;
+      const cand=nb(cur).filter(n=>!vis[n]);if(!cand.length)break;
+      const cl=[];for(const n of cand){const g=cl.find(c=>c.some(m=>adj(m,n)));g?g.push(n):cl.push([n])}
+      for(let a=0;a<cl.length;a++)for(let b=cl.length-1;b>a;b--){if(cl[b].some(n=>cl[a].some(m=>adj(m,n)))){cl[a]=cl[a].concat(cl[b]);cl.splice(b,1)}}
+      const k=path.length>=8?path[path.length-8]:(path.length>1?path[0]:s);const [kx,ky]=xy(k),[cx,cy]=xy(cur);
+      let grp=cl[0];
+      if(cl.length>1){if(stopJ&&path.length>1)break;const vx=cx-kx,vy=cy-ky;let bs=-3;for(const g of cl){let sx2=0,sy2=0;for(const n of g){const [nx,ny]=xy(n);sx2+=nx;sy2+=ny}const ux=sx2/g.length-cx,uy=sy2/g.length-cy;const sc=(vx*ux+vy*uy)/((Math.hypot(vx,vy)*Math.hypot(ux,uy))||1);if(sc>bs){bs=sc;grp=g}}}
+      let next=grp[0],bm=-1;for(const n of grp){const [nx,ny]=xy(n);const q=(nx-kx)**2+(ny-ky)**2;if(q>bm){bm=q;next=n}}
+      for(const n of grp)if(n!==next)vis[n]=1;
+      cur=next}
+    return path}
+  const n0=nb(s);let A=[],Bp=[];
+  if(n0.length){A=walk(n0[0]);const [ax,ay]=xy(A[0]);const rest=nb(s).filter(n=>!vis[n]);let bf=-1,bm=0;for(const n of rest){const [nx,ny]=xy(n);const q=(nx-ax)**2+(ny-ay)**2;if(q>bm){bm=q;bf=n}}if(bf>=0&&bm>2.1)Bp=walk(bf)}
+  const idx=Bp.reverse().concat([s],A);
+  if(idx.length<3)return toast('দাগটা খুব ছোট');
+  let pts=idx.map(i=>{const [x,y]=xy(i);return toW(IMG,[x+x0+.5,y+y0+.5])});
+  // where a line is already drawn, do not draw it again: keep only the new parts, joined onto the existing line
+  const vis2=st.ents.filter(o=>o.t==='poly'&&visE(o)&&o.pts.length>1),tolS=Math.max(3,lw*.8*SC);
+  const near=p=>{let r0=null;for(const o of vis2){const r=nearSeg(o,p);if(r&&r.d<tolS&&(!r0||r.d<r0.d))r0=r}return r0};
+  const cv=pts.map(p=>!!near(p));
+  if(cv.every(Boolean))return toast('এই দাগ আগেই আঁকা আছে');
+  const runs=[];let cur=null;pts.forEach((p,i)=>{if(!cv[i]){if(!cur){cur={s:i,e:i,p:[]};runs.push(cur)}cur.p.push(p);cur.e=i}else cur=null});
+  const att=q=>{const nb=near(q);if(!nb)return null;const t=Math.max(0,Math.min(1,proj(q,nb.a,nb.b).t));let qq=[nb.a[0]+(nb.b[0]-nb.a[0])*t,nb.a[1]+(nb.b[1]-nb.a[1])*t];for(const v of [nb.a,nb.b])if(dist(v,qq)<tolS*1.5)qq=v.slice();return qq};
+  const parts=[];for(const r of runs){const P=r.p.slice();let L=0;for(let k=1;k<P.length;k++)L+=dist(P[k-1],P[k]);if(P.length<2||L<lw*2.5*SC)continue;
+    if(r.s>0){const q=att(pts[r.s-1]);if(q)P.unshift(q)}if(r.e<pts.length-1){const q=att(pts[r.e+1]);if(q)P.push(q)}parts.push(dp(P,Math.max(+inp.tS||1.2,lw*.25)*SC))}
+  if(!parts.length)return toast('এই দাগ আগেই আঁকা আছে');
+  push();let e=null,tot=0;
+  for(const P of parts){let closed=false;if(parts.length===1&&!cv.some(Boolean)&&P.length>3&&dist(P[0],P[P.length-1])<=2.5*SC){P.pop();closed=true}
+    e=addEnt({t:'poly',pts:P,closed});
+    if(inp.tA&&lastTrace&&!closed){const pe=ent(lastTrace);if(pe&&pe.t==='poly'&&!pe.closed){const r=joinList([pe,e],3.5);if(r){delEnts(r.used);e=addEnt({t:'poly',pts:r.pts,closed:r.closed,l:pe.l})}}}
+    tot+=plen(e)}
+  lastTrace=e.closed?null:e.id;
+  toast(e.closed?'বন্ধ রেখা · ক্ষেত্রফল '+f2(sh(parea(e.pts)))+' শতক':'ট্রেস হয়েছে · '+ftT(tot)+(cv.some(Boolean)?' · আগের দাগের অংশ বাদ দেওয়া হয়েছে':''))}
+
+/* ---------- layers sheet ---------- */
+const EYE='<svg class="i" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const LOCK='<svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const TRASH='<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+function renderLay(){$('layList').innerHTML=st.layers.map(l=>`<div class="lay"><input type="radio" name="al" data-k="cur" data-id="${l.id}"${l.id===st.cur?' checked':''} aria-label="চালু"><input type="color" value="${esc(l.color)}" data-k="color" data-id="${l.id}" aria-label="রং"><input type="text" value="${esc(l.name)}" data-k="name" data-id="${l.id}" aria-label="নাম"><button class="ib${l.vis?'':' off'}" data-k="vis" data-id="${l.id}" aria-label="দেখাও/লুকাও">${EYE}</button><button class="ib${l.lock?'':' off'}" data-k="lock" data-id="${l.id}" aria-label="লক">${LOCK}</button><button class="ib" data-k="del" data-id="${l.id}" aria-label="মুছুন">${TRASH}</button></div>`).join('');ui()}
+const LL=$('layList');
+LL.addEventListener('input',e=>{const t=e.target,l=lay(+t.dataset.id);if(!l)return;if(t.dataset.k==='color'){l.color=t.value;req();save();ui()}});
+LL.addEventListener('change',e=>{const t=e.target,l=lay(+t.dataset.id);if(!l)return;if(t.dataset.k==='name'){l.name=t.value.trim()||l.name;save();ui()}if(t.dataset.k==='cur'){st.cur=l.id;save();ui()}});
+LL.addEventListener('click',e=>{const t=e.target.closest('button[data-k]');if(!t)return;const l=lay(+t.dataset.id);if(!l)return;const k=t.dataset.k;
+  if(k==='vis'){l.vis=l.vis?0:1;sel.clear()}if(k==='lock'){l.lock=l.lock?0:1;sel.clear()}
+  if(k==='del'){if(st.layers.length<2)return toast('অন্তত একটি লেয়ার লাগবে');const n=st.ents.filter(x=>x.l===l.id).length;if(n&&t.dataset.sure!=='1'){t.dataset.sure='1';t.style.background='var(--bad)';return toast(`এই লেয়ারে ${bn(n)}টি বস্তু আছে — মুছতে আবার চাপুন`)}push();st.ents=st.ents.filter(x=>x.l!==l.id);st.layers=st.layers.filter(x=>x!==l);if(st.cur===l.id)st.cur=st.layers[0].id}
+  save();renderLay();req()});
+$('addLay').addEventListener('click',()=>{const cols=['#ff3030','#ffa400','#2f8cff','#19c37d','#ff4fd8','#00c8ff','#ffe14d','#a970ff'];const id=st.nl++;st.layers.push({id,name:'লেয়ার '+bn(id),color:cols[id%cols.length],vis:1,lock:0});st.cur=id;save();renderLay()});
+
+/* ---------- sheets ---------- */
+function openS(id){$(id).classList.add('open')}
+document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-close]'))s.classList.remove('open')}));
+$('lc').addEventListener('click',()=>{renderLay();openS('shLay')});
+$('bImg').addEventListener('click',()=>{scInfo();openS('shImg')});
+$('bMenu').addEventListener('click',()=>openS('shFile'));
+$('bSel').addEventListener('click',()=>setTool('sel'));$('bUndo').addEventListener('click',undo);$('bRedo').addEventListener('click',redo);
+$('fCross').addEventListener('click',()=>{crossOn=!crossOn;$('fCross').classList.toggle('on',crossOn);if(crossOn){cross=[W/2,H/2];updCross()}else{snapHit=null}ui();req()});
+$('fSnap').addEventListener('click',()=>{st.snap=!st.snap;$('fSnap').classList.toggle('on',st.snap);toast(st.snap?'স্ন্যাপ চালু':'স্ন্যাপ বন্ধ');save()});
+$('fLen').addEventListener('click',()=>{st.showLen=!st.showLen;$('fLen').classList.toggle('on',st.showLen);req();save()});
+$('fFit').addEventListener('click',fit);
+
+/* ---------- image & scale ---------- */
+function sniffDpi(u){try{
+  if(u[0]===0xFF&&u[1]===0xD8){let i=2;while(i+9<u.length){if(u[i]!==0xFF)break;const m=u[i+1],L=u[i+2]<<8|u[i+3];if(m===0xE0&&u[i+4]===0x4A&&u[i+5]===0x46){const un=u[i+11],xd=u[i+12]<<8|u[i+13];if(un===1&&xd>1)return xd;if(un===2&&xd>1)return Math.round(xd*2.54)}if(m===0xDA)break;i+=2+L}}
+  if(u[0]===0x89&&u[1]===0x50){let i=8;const dv=new DataView(u.buffer,u.byteOffset,u.byteLength);while(i+12<u.length){const L=dv.getUint32(i),ty=String.fromCharCode(u[i+4],u[i+5],u[i+6],u[i+7]);if(ty==='pHYs'){const px=dv.getUint32(i+8);if(u[i+16]===1)return Math.round(px*.0254)}if(ty==='IDAT')break;i+=12+L}}
+}catch(e){}return 0}
+function loadViaImg(blob){return new Promise((res,rej)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=u})}
+/* images: several map images, each with its own place, turn and size on the drawing */
+const IMC={};
+const imgs=()=>st.imgs||(st.imgs=[]);
+const toW=(m,p)=>rotP([m.tx+m.s*p[0],m.ty+m.s*p[1]],[m.tx,m.ty],m.rot);
+const toL=(m,w)=>{const q=rotP(w,[m.tx,m.ty],-m.rot);return [(q[0]-m.tx)/m.s,(q[1]-m.ty)/m.s]};
+const corners=m=>[[0,0],[m.w,0],[m.w,m.h],[0,m.h]].map(p=>toW(m,p));
+function imageAt(w,unlocked){const L=imgs();for(let i=L.length-1;i>=0;i--){const m=L[i];if(!m.vis||!IMC[m.id]||(unlocked&&m.lock))continue;const p=toL(m,w);if(p[0]>=0&&p[1]>=0&&p[0]<m.w&&p[1]<m.h)return m}return null}
+const actImg=()=>imgs().find(m=>m.id===st.actImg)||imgs()[imgs().length-1]||null;
+const ftppOf=(ipm,dpi,k)=>(5280/ipm)/(dpi*k);
+async function blobToCanvas(blob){let bm=null;try{bm=await createImageBitmap(blob)}catch(e){try{bm=await loadViaImg(blob)}catch(e2){return null}}
+  const w0=bm.width,h0=bm.height,k=Math.min(1,Math.sqrt(16e6/(w0*h0)));const w=Math.round(w0*k),h=Math.round(h0*k);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(bm,0,0,w,h);
+  return {c,w0,h0,k,w,h}}
+function curScale(){const v=$('scSel').value;return {ipm:v==='c'?num($('scCus').value):+v,dpi:num($('dpi').value)}}
+async function addImage(blob,name,dpiF){const r=await blobToCanvas(blob);if(!r){toast('এই ইমেজ খোলা যাচ্ছে না');return null}
+  let {ipm,dpi}=curScale();if(dpiF){dpi=dpiF;$('dpi').value=dpiF}if(!(ipm>0&&dpi>0)){ipm=16;dpi=300}
+  const id=st.nimg=(st.nimg||0)+1,fp=ftppOf(ipm,dpi,r.k),first=!imgs().length;
+  if(first){st.ftpp=fp;st.ipm=ipm;st.dpi=dpi;st.scale=`${bn(ipm)}″ = ১ মাইল · DPI ${bn(dpi)}`}
+  const s=first?1:fp/st.ftpp,c=s2w(W/2,H/2);
+  const m={id,name:name||('ইমেজ '+bn(id)),w0:r.w0,h0:r.h0,k:r.k,w:r.w,h:r.h,tx:first?0:c[0]-r.w*s/2,ty:first?0:c[1]-r.h*s/2,s,rot:0,op:.85,vis:1,lock:0,ipm,dpi,fp,clean:null};
+  imgs().push(m);IMC[id]={cv:r.c,orig:null};st.actImg=id;await kvSet('img_'+id,blob);save();renderImgs();scInfo();if(first)fit();req();return m}
+async function restoreImage(m){const b=await kvGet('img_'+m.id);if(!b)return false;const r=await blobToCanvas(b);if(!r)return false;IMC[m.id]={cv:r.c,orig:null};m.w=r.w;m.h=r.h;m.k=r.k;if(m.clean)await cleanImage(m,m.clean.th,m.clean.sp);return true}
+async function migrateOld(blob){const r=await blobToCanvas(blob);if(!r)return;st.nimg=1;
+  const m={id:1,name:'ইমেজ ১',w0:r.w0,h0:r.h0,k:r.k,w:r.w,h:r.h,tx:0,ty:0,s:1,rot:0,op:st.imgOp??.85,vis:1,lock:0,ipm:st.ipm||16,dpi:st.dpi||300,fp:st.ftpp,clean:st.clean||null};
+  st.imgs=[m];IMC[1]={cv:r.c,orig:null};st.actImg=1;await kvSet('img_1',blob);kvSet('img',null);st.img=null;st.clean=null;if(m.clean)await cleanImage(m,m.clean.th,m.clean.sp);save()}
+function delImage(m){st.imgs=imgs().filter(x=>x!==m);delete IMC[m.id];selImg.delete(m.id);kvSet('img_'+m.id,null);if(st.actImg===m.id)st.actImg=(imgs()[imgs().length-1]||{}).id;save();renderImgs();scInfo();req()}
+const SELIC='<svg class="i" viewBox="0 0 24 24"><path d="M5 3l13 8-6 1.5L9 19z"/></svg>';
+function renderImgs(){const L=imgs(),a=actImg();$('imgList').innerHTML=L.map(m=>`<div class="lay"><input type="radio" name="ai" data-ik="act" data-id="${m.id}"${a&&m.id===a.id?' checked':''} aria-label="চালু ইমেজ"><span style="font-size:12px;color:var(--mut);text-align:center">${bn(Math.round(m.s*100))}%</span><input type="text" value="${esc(m.name)}" data-ik="name" data-id="${m.id}" aria-label="নাম"><button class="ib${m.vis?'':' off'}" data-ik="vis" data-id="${m.id}" aria-label="দেখাও/লুকাও">${EYE}</button><button class="ib${m.lock?'':' off'}" data-ik="lock" data-id="${m.id}" aria-label="লক">${LOCK}</button><button class="ib${selImg.has(m.id)?' on':''}" data-ik="sel" data-id="${m.id}" aria-label="বাছাই">${SELIC}</button></div>`).join('');if(a)$('opR').value=Math.round(a.op*100)}
+const IL=$('imgList');
+IL.addEventListener('change',e=>{const t=e.target,m=imgs().find(x=>x.id===+t.dataset.id);if(!m)return;if(t.dataset.ik==='act'){st.actImg=m.id;renderImgs();scInfo()}if(t.dataset.ik==='name'){m.name=t.value.trim()||m.name}save()});
+IL.addEventListener('click',e=>{const t=e.target.closest('button[data-ik]');if(!t)return;const m=imgs().find(x=>x.id===+t.dataset.id);if(!m)return;const k=t.dataset.ik;
+  if(k==='vis'){m.vis=m.vis?0:1;if(!m.vis)selImg.delete(m.id)}if(k==='lock'){m.lock=m.lock?0:1;if(m.lock)selImg.delete(m.id)}
+  if(k==='sel'){if(m.lock)return toast('ইমেজটি লক করা — আগে লক খুলুন');if(selImg.has(m.id))selImg.delete(m.id);else{selImg.add(m.id);st.actImg=m.id;$('shImg').classList.remove('open');setTool('sel');toast('ইমেজ বাছাই হয়েছে — সরাও/রোটেট/স্কেল/মেলাও দিয়ে বসান')}}
+  save();renderImgs();ui();req()});
+$('imgF').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+  for(const f of fs){toast('ইমেজ লোড হচ্ছে… '+f.name);const buf=await f.arrayBuffer();const dpi=sniffDpi(new Uint8Array(buf.slice(0,524288)));await addImage(new Blob([buf],{type:f.type||'image/jpeg'}),f.name.replace(/\.[^.]+$/,''),dpi)}
+  toast(imgs().length>1?'ইমেজ যোগ হয়েছে — বাছাই করে জায়গামত বসান':'ইমেজ লোড হয়েছে — স্কেল মিলিয়ে নিন')});
+function applyImgScale(quiet){const {ipm,dpi}=curScale();if(!(ipm>0&&dpi>0))return toast('স্কেল ও DPI ঠিকভাবে দিন');const m=actImg();
+  if(!m){st.ipm=ipm;st.dpi=dpi;st.ftpp=(5280/ipm)/dpi;st.scale=`${bn(ipm)}″ = ১ মাইল`;save();scInfo();return}
+  m.ipm=ipm;m.dpi=dpi;m.fp=ftppOf(ipm,dpi,m.k);
+  if(m===imgs()[0]){st.ftpp=m.fp/m.s;st.ipm=ipm;st.dpi=dpi;st.scale=`${bn(ipm)}″ = ১ মাইল · DPI ${bn(dpi)}`}
+  else{const c=toW(m,[m.w/2,m.h/2]);m.s=m.fp/st.ftpp;const v=rotP([m.s*m.w/2,m.s*m.h/2],[0,0],m.rot);m.tx=c[0]-v[0];m.ty=c[1]-v[1]}
+  save();renderImgs();scInfo();req();if(!quiet)toast('স্কেল প্রয়োগ হয়েছে')}
+$('scApply').addEventListener('click',()=>applyImgScale(false));
+$('scSel').addEventListener('change',()=>{$('scCusW').style.display=$('scSel').value==='c'?'flex':'none'});
+$('calBtn').addEventListener('click',()=>{if(!imgs().length)return toast('আগে ইমেজ আপলোড করুন');$('shImg').classList.remove('open');setTool('calib')});
+$('imgOn').addEventListener('change',e=>{st.imgOn=e.target.checked;req();save()});
+$('opR').addEventListener('input',e=>{const m=actImg();if(m){m.op=e.target.value/100;req();save()}});
+$('imgDel').addEventListener('click',()=>{const m=actImg();if(!m)return;delImage(m);toast('ইমেজ সরানো হয়েছে')});
+async function cleanImage(m,th,sp){const C=IMC[m.id];if(!C)return;const src=C.orig||C.cv;const w=src.width,h=src.height,N=w*h;const g=src.getContext('2d');
+  const D=new Uint8Array(N),B=512;
+  for(let y0=0;y0<h;y0+=B){const hh=Math.min(B,h-y0),d=g.getImageData(0,y0,w,hh).data;for(let i=0,j=0;i<w*hh;i++,j+=4)D[y0*w+i]=((d[j]*77+d[j+1]*150+d[j+2]*29)>>8)<th?1:0;await new Promise(r=>setTimeout(r))}
+  if(sp>0){const M=new Uint8Array(N),Qq=new Int32Array(sp+16);
+    for(let s0=0;s0<N;s0++){if(!D[s0]||M[s0])continue;let qh=0,qt=0,big=false;Qq[qt++]=s0;M[s0]=1;const seen=[s0];
+      while(qh<qt&&!big){const i=Qq[qh++],x=i%w,y=(i-x)/w;for(let dy=-1;dy<=1&&!big;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=w||Y>=h)continue;const n=Y*w+X;if(!D[n])continue;if(M[n]===2){big=true;break}if(!M[n]){if(qt>=sp){big=true;break}M[n]=1;Qq[qt++]=n;seen.push(n)}}}
+      const v=big?2:3;for(const i of seen)M[i]=v}
+    for(let i=0;i<N;i++)if(M[i]===3)D[i]=0}
+  const c=document.createElement('canvas');c.width=w;c.height=h;const cg=c.getContext('2d',{willReadFrequently:true});
+  for(let y0=0;y0<h;y0+=B){const hh=Math.min(B,h-y0),id=cg.createImageData(w,hh),o=id.data;for(let i=0,j=0;i<w*hh;i++,j+=4){const v=D[y0*w+i]?20:255;o[j]=o[j+1]=o[j+2]=v;o[j+3]=255}cg.putImageData(id,0,y0)}
+  if(!C.orig)C.orig=C.cv;C.cv=c;m.clean={th,sp};save();req()}
+$('clTh').addEventListener('input',e=>$('clV').textContent=bn(e.target.value));
+$('clSp').addEventListener('input',e=>$('spV').textContent=bn(e.target.value));
+$('clGo').addEventListener('click',async()=>{const m=actImg();if(!m)return toast('আগে ইমেজ আপলোড করুন');toast('পরিষ্কার হচ্ছে…');await new Promise(r=>setTimeout(r,30));await cleanImage(m,+$('clTh').value,+$('clSp').value);inp.tTh='128';toast('নকশা পরিষ্কার হয়েছে — অটো ট্রেস করে দেখুন')});
+$('clOff').addEventListener('click',()=>{const m=actImg();if(!m)return;const C=IMC[m.id];if(C&&C.orig){C.cv=C.orig;C.orig=null}m.clean=null;save();req();toast('আসল ইমেজ ফেরত এসেছে')});
+function scInfo(){const m=actImg();$('imgInfo').textContent=m?`চালু ইমেজ: ${m.name} · ${bn(m.w0)} × ${bn(m.h0)} পিক্সেল${m.k<1?` (ফোনের জন্য ${bn(Math.round(m.k*100))}% করা)`:''} · মোট ${bn(imgs().length)}টি ইমেজ`:'কোনো ইমেজ নেই';
+  $('scInfo').textContent=`বর্তমান স্কেল: ${st.scale||'সেট করা হয়নি'} · ১ পিক্সেল = ${f2(st.ftpp)} ফুট`}
+
+/* ---------- page frames (A4…A1 sheets drawn at map scale) ---------- */
+function paperMM(){let [pw,ph]=PAPER[inp.pgP]||PAPER.A4;if(inp.pgO==='l')[pw,ph]=[ph,pw];return [pw,ph]}
+function pageFtIn(){const v=inp.pgS==='c'?num(inp.pgC??'330'):5280/(+inp.pgS);return v>0?v:0}
+function pageLayer(){let l=st.layers.find(x=>x.name==='পেজ');if(!l){l={id:st.nl++,name:'পেজ',color:'#e8e8e8',vis:1,lock:0};st.layers.push(l);renderLay()}return l.id}
+const PG_TITLES={pento:'পেন্টাগ্রাফ',rs:'আর এস নকশা',cs:'সি এস নকশা',dim:'ডিমেনশন',dd:'ডিজিটাল ডিমার্কেশন'};
+function placePage(c){const ftIn=pageFtIn();if(!ftIn)return toast('স্কেল ঠিক করুন');const [pw,ph]=paperMM(),k=ftIn/25.4/st.ftpp,W2=pw*k,H2=ph*k,x0=c[0]-W2/2,y0=c[1]-H2/2;
+  const sf=Math.min(pw,ph)/210,mm=v=>v*sf*k,XL=v=>x0+mm(v),XR=v=>x0+W2-mm(v),Y=v=>y0+mm(v);   // sizes follow the paper: A4 = 1, A3 ≈ 1.4, A1 ≈ 2.8
+  const g=newG(),l=pageLayer(),E=[];const R4=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];const T1=(x,y,s,hm,al,col)=>E.push({t:'text',p:[x,y],s,h:mm(hm),rot:0,al,col});const LN=(a,b,col,fill)=>E.push({t:'poly',pts:a,closed:!!b,col,fill});
+  const sTxt=inp.pgS==='c'?`১″ = ${f2(ftIn)} ফুট`:`${bn(inp.pgS)}”= ১ মাইল`;
+  if(inp.pgF==='dm'){   // format 2: "ডিজিটাল ডিমার্কেশন" sheet
+    const sT2=inp.pgS==='c'?`১″ = ${f2(ftIn)} ফুট`:`${bn(inp.pgS)}" = ১ মাইল`;
+    E.push({t:'poly',pts:R4(x0,y0,W2,H2),closed:true,pg:{paper:inp.pgP,o:inp.pgO,ftIn,pw,ph,iw:(pw-8*sf)/25.4*ftIn,ih:(ph-17*sf)/25.4*ftIn},col:'#555b66',np:1});
+    E.push({t:'poly',pts:R4(x0+mm(4),y0+mm(9.3),W2-mm(8),H2-mm(16.8)),closed:true});
+    T1(x0+W2,y0-mm(3),`${inp.pgP} Page`,5,'r');
+    {const F=pts=>LN(pts.map(([x,y])=>[XL(8.2+(x-11.4)*1.17),Y(13.9+(y-17.57)*1.17)]),1,null,1);
+     F([[11.42,17.5],[11.6,17.5],[12.35,83.2],[11.4,83.2]]);F([[11.45,17.57],[16.85,30.27],[16.85,32.6],[12.49,39.8],[11.45,39.8]]);F([[11.77,39.97],[13.63,39.97],[13.63,43.06],[11.77,43.06]]);F([[11.6,43.2],[16.85,51.2],[12.49,64.1],[11.6,64.1]])}
+    const mz=[inp.pgJ?`${inp.pgJ} নং`:'',inp.pgM||''].filter(Boolean).join(' ');
+    [['জিলাঃ- ',inp.pgD],['থানাঃ- ',inp.pgU],['মৌজাঃ- ',mz],['স্কেলঃ- ',sT2]].forEach(([a,v],i)=>T1(XL(18.4),Y(22.8+i*8.9),a+(v||''),7.8));
+    const tx=17.1,ty=54.4,tw=51.9,th=25.8,sx=43.1;LN(R4(XL(tx),Y(ty),mm(tw),mm(th)),1);LN([[XL(sx),Y(ty)],[XL(sx),Y(ty+th)]]);
+    for(let r=1;r<5;r++)LN([[XL(tx),Y(ty+th*r/5)],[XL(tx+tw),Y(ty+th*r/5)]]);
+    for(let i=0;i<5;i++){const a=tx+i*(sx-tx)/5;LN([[XL(a),Y(ty)],[XL(Math.min(sx,a+(sx-tx)/5)),Y(ty+th)]])}
+    const title=inp.pgTT==='own'?(inp.pgTO||''):inp.pgTT==='none'?'':PG_TITLES[inp.pgTT||'dd'];
+    if(title){const bw=Math.max(40,title.length*3.95);LN(R4(XL(98.6),Y(16),mm(bw),mm(15.3)),1);LN(R4(XL(99.5),Y(16.9),mm(bw-1.8),mm(13.5)),1);T1(XL(98.6+bw/2),Y(16+7.65+3.9),title,11.2,'c')}
+    if(inp.pgBL&&inp.pgBT){const yb=y0+H2-mm(15.3);T1(XL(7.1),yb,inp.pgBT,10.8);const tw0=tw({s:inp.pgBT,h:mm(10.8)});LN([[XL(7.1)+tw0+mm(5),yb-mm(1.6)],[XL(7.1)+tw0+mm(44),yb-mm(1.6)]])}
+    push();for(const e of E){e.l=l;e.g=g;addEnt(e)}save();return toast(`${inp.pgP} পেজ (ডিমার্কেশন ফরমেট) বসানো হয়েছে`)}
+  const mL=6*sf*k,mT=11*sf*k;   // border margins (mm × paper factor)
+  E.push({t:'poly',pts:R4(x0,y0,W2,H2),closed:true,pg:{paper:inp.pgP,o:inp.pgO,ftIn,pw,ph,iw:(pw-12*sf)/25.4*ftIn,ih:(ph-22*sf)/25.4*ftIn},col:'#555b66',np:1});
+  E.push({t:'poly',pts:R4(x0+mL,y0+mT,W2-2*mL,H2-2*mT),closed:true});
+  T1(x0+W2,y0-mm(3),`${inp.pgP} Page`,5,'r');
+  // north arrow (left edge)
+  {const F=pts=>LN(pts.map(([x,y])=>[XL(x),Y(y)]),1,null,1);   // north mark exactly as on the office sheet
+   F([[11.42,17.5],[11.6,17.5],[12.35,83.2],[11.4,83.2]]);F([[11.45,17.57],[16.85,30.27],[16.85,32.6],[12.49,39.8],[11.45,39.8]]);F([[11.77,39.97],[13.63,39.97],[13.63,43.06],[11.77,43.06]]);F([[11.6,43.2],[16.85,51.2],[12.49,64.1],[11.6,64.1]])}
+  // information block
+  const rows=[['জেলা',inp.pgD],['উপজেলা',inp.pgU],['মৌজা',inp.pgM],['জে এল নং',inp.pgJ],['সি এস সিট নং',inp.pgCS],['আর এস সিট নং',inp.pgRS],['স্কেল',sTxt]];
+  rows.forEach(([a,v],i)=>{const y=Y(19.2+i*5.95);T1(XL(20.8),y,a,3.7);T1(XL(44.3),y,`: ${v||''}`,3.7)});
+  // scale table under the block
+  const tx=20.3,ty=57.3,tw=50.8,th=25.1,sx=45.7;LN(R4(XL(tx),Y(ty),mm(tw),mm(th)),1);LN([[XL(sx),Y(ty)],[XL(sx),Y(ty+th)]]);
+  for(let r=1;r<5;r++)LN([[XL(tx),Y(ty+th*r/5)],[XL(tx+tw),Y(ty+th*r/5)]]);
+  for(let i=0;i<5;i++){const a=tx+i*(sx-tx)/5;LN([[XL(a),Y(ty)],[XL(Math.min(sx,a+(sx-tx)/5)),Y(ty+th)]])}
+  // title box (double frame) at top right
+  const title=inp.pgTT==='own'?(inp.pgTO||''):inp.pgTT==='none'?'':PG_TITLES[inp.pgTT||'pento'];
+  if(title){LN(R4(XR(87.4),Y(15.5),mm(68.8),mm(13.8)),1);LN(R4(XR(86.5),Y(16.4),mm(68.8),mm(13.8)),1);T1(XR(87.4-34.4),Y(15.5+6.9+3),title,8.5,'c')}
+  // legend
+  if(inp.pgL){const L1=[[inp.pgL1||'আর এস দাগ',null],[inp.pgL2||'সি এস দাগ','#ff3030']];
+    L1.forEach(([t,col],i)=>{if(!t)return;const y=Y(35.4+i*5.6);T1(XR(76.1),y,t,3.8,null,col);LN([[XR(53),y-mm(1.2)],[XR(28.7),y-mm(1.2)]],0,col)})}
+  push();for(const e of E){e.l=l;e.g=g;addEnt(e)}save();toast(`${inp.pgP} পেজ বসানো হয়েছে — নির্বাচন টুলে এক ট্যাপে পুরো পেজ বাছাই হবে`)}
+
+/* ---------- print to scale (PDF) ---------- */
+const PAPER={A4:[210,297],A3:[297,420],A2:[420,594],A1:[594,841],Legal:[216,356],Letter:[216,279]};
+function prGeom(){const pgE=T.pgId&&ent(T.pgId);if(pgE&&pgE.pg){const P=pgE.pg,xs=pgE.pts.map(q=>q[0]),ys=pgE.pts.map(q=>q[1]),x0=Math.min(...xs),y0=Math.min(...ys),fw=Math.max(...xs)-x0,fh=Math.max(...ys)-y0;return {pw:P.pw,ph:P.ph,mg:0,aw:P.pw,ah:P.ph,ftIn:P.ftIn,ppm:fw/P.pw,fw,fh,x0,y0,page:true}}
+  let [pw,ph]=PAPER[inp.prP]||PAPER.A4;if(inp.prO==='l')[pw,ph]=[ph,pw];const mg=10,aw=pw-2*mg,ah=ph-2*mg-7;let ftIn,c=T.pc||s2w(W/2,H/2);
+  const win=inp.prM==='win'&&T.w1&&T.w2?[Math.min(T.w1[0],T.w2[0]),Math.min(T.w1[1],T.w2[1]),Math.max(T.w1[0],T.w2[0]),Math.max(T.w1[1],T.w2[1])]:null;
+  if(win){c=[(win[0]+win[2])/2,(win[1]+win[3])/2];const wft=(win[2]-win[0])*st.ftpp,hft=(win[3]-win[1])*st.ftpp;
+    if(inp.prS==='fit')ftIn=Math.max(wft/(aw/25.4),hft/(ah/25.4))*1.01;else if(inp.prS==='c')ftIn=num(inp.prC??'330');else ftIn=5280/(+inp.prS);
+    if(!(ftIn>0))return null;const ppm=ftIn/25.4/st.ftpp,fw=aw*ppm,fh=ah*ppm;return {pw,ph,mg,aw,ah,ftIn,ppm,fw,fh,x0:c[0]-fw/2,y0:c[1]-fh/2,win,fits:(win[2]-win[0])<=fw+1e-6&&(win[3]-win[1])<=fh+1e-6,wft,hft}}
+  if(inp.prS==='fit'){const b=extents();if(!b)return null;const wft=(b[2]-b[0])*st.ftpp,hft=(b[3]-b[1])*st.ftpp;ftIn=Math.max(wft/(aw/25.4),hft/(ah/25.4))*1.03;c=[(b[0]+b[2])/2,(b[1]+b[3])/2]}
+  else if(inp.prS==='c')ftIn=num(inp.prC??'330');else ftIn=5280/(+inp.prS);
+  if(!(ftIn>0))return null;const ppm=ftIn/25.4/st.ftpp,fw=aw*ppm,fh=ah*ppm;return {pw,ph,mg,aw,ah,ftIn,ppm,fw,fh,x0:c[0]-fw/2,y0:c[1]-fh/2}}
+function loadJsPDF(){if(window.jspdf)return Promise.resolve(window.jspdf.jsPDF);return new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>window.jspdf?res(window.jspdf.jsPDF):rej();s.onerror=rej;document.head.appendChild(s)})}
+const printCol=c=>{const r=parseInt(c.slice(1,3),16),g=parseInt(c.slice(3,5),16),b=parseInt(c.slice(5,7),16);return (r*.3+g*.59+b*.11)>190?'#000000':c};
+async function makePDF(){const g0=prGeom();if(!g0)return toast(inp.prM==='win'?'আগে উইন্ডোর দুই কোণায় ট্যাপ করুন':'স্কেল ঠিক করুন');if(g0.win&&!g0.fits)return toast('উইন্ডো এই কাগজে এই স্কেলে ধরছে না — বড় কাগজ, আড়াআড়ি, ছোট স্কেল বা “পাতায় ফিট” নিন');let J;try{J=await loadJsPDF()}catch(e){return toast('PDF তৈরির অংশ লোড হলো না — ইন্টারনেট সংযোগ দেখুন')}
+  toast('PDF তৈরি হচ্ছে…');await new Promise(r=>setTimeout(r,40));
+  const dpi=+inp.prD||150,pxmm=dpi/25.4,Wp=Math.round(g0.aw*pxmm),Hp=Math.round(g0.ah*pxmm),sc=pxmm/g0.ppm,lwW=.3*pxmm/sc,SH=1000;
+  const doc=new J({orientation:g0.pw>g0.ph?'l':'p',unit:'mm',format:[g0.pw,g0.ph],compress:true});
+  for(let y=0;y<Hp;y+=SH){const hs=Math.min(SH,Hp-y),c=document.createElement('canvas');c.width=Wp;c.height=hs;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,Wp,hs);
+    g.setTransform(sc,0,0,sc,-g0.x0*sc,-g0.y0*sc-y);if(g0.win){g.beginPath();g.rect(g0.win[0],g0.win[1],g0.win[2]-g0.win[0],g0.win[3]-g0.win[1]);g.clip()}if(inp.prI&&st.imgOn)drawImgsOn(g,.35);g.lineJoin='round';g.lineCap='round';
+    for(const e of st.ents){const L=lay(e.l);if(!L||!L.vis||e.np)continue;drawEnt(e,printCol(e.col||L.color),lwW,g)}
+    doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',g0.mg,g0.mg+y/pxmm,g0.aw,hs/pxmm);await new Promise(r=>setTimeout(r))}
+  if(!g0.page){doc.setLineWidth(.3);doc.rect(g0.mg,g0.mg,g0.aw,g0.ah);
+  const sTxt=inp.prS==='fit'||inp.prS==='c'?`স্কেল: ১″ = ${f2(g0.ftIn)} ফুট`:`স্কেল: ${bn(inp.prS)}″ = ১ মাইল (১″ = ${f2(g0.ftIn)} ফুট)`;
+  const ftx=[(inp.prT||'').trim(),sTxt,`কাগজ ${inp.prP}`,'নকশা ক্যাড'].filter(Boolean).join('   ·   ');
+  const fc=document.createElement('canvas');fc.width=Math.round(g0.aw*8);fc.height=48;const fg=fc.getContext('2d');fg.fillStyle='#fff';fg.fillRect(0,0,fc.width,fc.height);fg.fillStyle='#000';fg.font=`28px ${FONT}`;fg.textBaseline='middle';fg.fillText(ftx,4,24);
+  doc.addImage(fc.toDataURL('image/png'),'PNG',g0.mg,g0.ph-g0.mg-6,g0.aw,6)}
+  saveFile(`naksha-${g0.page?ent(T.pgId).pg.paper:inp.prP}-${stamp()}.pdf`,doc.output('blob'))}
+$('exPrint').addEventListener('click',()=>{$('shFile').classList.remove('open');setTool('print')});
+
+/* ---------- AutoCAD commands (paste into AutoCAD's command line) ---------- */
+function acadScript(){const f=st.ftpp,X=p=>(p[0]*f).toFixed(3)+','+(-p[1]*f).toFixed(3);const list=(sel.size?[...sel].map(ent):st.ents).filter(e=>e&&visE(e));
+  const o=['_.OSMODE','0'];let cl=null;
+  for(const e of list){const L=lay(e.l),nm=String(L?L.name:'0').replace(/[<>\/\\":;?*|=`\s]/g,'_')||'0';
+    if(nm!==cl){o.push('-LAYER','M',nm,'C',String(aci(L?L.color:'#ffffff')),nm,'');cl=nm}
+    if(e.t==='poly'){if(e.pts.length<2)continue;o.push('_PLINE',...e.pts.map(X),e.closed&&e.pts.length>2?'_C':'')}
+    else if(e.t==='circ')o.push('_CIRCLE',X(e.c),(e.r*f).toFixed(3));
+    else if(e.t==='text')String(e.s).split('\n').forEach((t,i)=>{const p=polar(e.p,i*1.4*e.h,(e.rot||0)-90);o.push('-TEXT',X(p),(e.h*f).toFixed(3),String(+(e.rot||0).toFixed(3)),t)});
+    else if(e.t==='ldim'){const G=dimG(e);o.push('_DIMALIGNED',X(e.a),X(e.b),X([(G.A[0]+G.B[0])/2,(G.A[1]+G.B[1])/2]))}
+    else if(e.t==='adim'){o.push('_DIMANGULAR','',X(e.c),X(polar(e.c,e.r,e.a1)),X(polar(e.c,e.r,e.a2)),X(adTP(e)))}}
+  o.push('_.OSMODE','4133','_ZOOM','_E');return o.join('\n')+'\n'}
+$('exAcad').addEventListener('click',async()=>{const n=sel.size||st.ents.length;if(!n)return toast('আঁকা কিছু নেই');const t=acadScript();$('acTxt').value=t;
+  try{await navigator.clipboard.writeText(t);toast((sel.size?bn(sel.size)+'টি নির্বাচিত':'সব')+' দাগের কমান্ড কপি হয়েছে — অটোক্যাডের কমান্ড লাইনে পেস্ট করুন')}catch(e){$('shFile').classList.remove('open');openS('shCopy')}});
+$('acCopy2').addEventListener('click',async()=>{const ta=$('acTxt');try{await navigator.clipboard.writeText(ta.value);toast('কপি হয়েছে')}catch(e){ta.focus();ta.select();toast('লেখাটা বাছাই করা আছে — কপি করুন')}});
+$('acSave').addEventListener('click',()=>saveFile('naksha-autocad-'+stamp()+'.txt',new Blob([$('acTxt').value],{type:'text/plain'})));
+
+/* ---------- export ---------- */
+const dlP=(window.claude&&window.claude.use)?Promise.resolve(window.claude.use('downloads')).catch(()=>null):Promise.resolve(null);
+let dlReady=null;dlP.then(d=>dlReady=d);
+async function saveFile(name,blob,fallbackName,fallbackBlob){
+  const d=dlReady||await Promise.race([dlP,new Promise(r=>setTimeout(()=>r(null),2500))]);
+  if(d){try{await d.save({filename:name,data:blob});toast('সেভ হয়েছে: '+name);return}catch(e){const c=e&&e.code;if(c==='declined')return toast('সেভ বাতিল হয়েছে');if(c==='rate_limited')return toast('একটু পরে আবার চেষ্টা করুন');if(c==='host_unavailable')return toast('এই অ্যাপ থেকে সেভ হচ্ছে না — ব্রাউজারে খুলুন');}}
+  try{const u=URL.createObjectURL(fallbackBlob||blob);const a=document.createElement('a');a.href=u;a.download=fallbackName||name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);toast('ডাউনলোড শুরু হয়েছে')}catch(e){toast('ফাইল সেভ করা যাচ্ছে না')}}
+const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`};
+function dxfS(s){return [...String(s)].map(ch=>{const c=ch.codePointAt(0);return c<128?ch:'\\U+'+c.toString(16).toUpperCase().padStart(4,'0')}).join('')}
+function aci(hex){const P=[[1,255,0,0],[2,255,255,0],[3,0,255,0],[4,0,255,255],[5,0,0,255],[6,255,0,255],[7,255,255,255],[8,128,128,128],[9,192,192,192],[30,255,127,0],[40,255,191,0],[140,0,127,255],[150,0,63,255],[200,191,0,255],[210,255,0,191],[11,255,127,127],[94,0,127,0],[130,0,191,255],[92,0,191,63]];const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);let bi=7,bd=1e9;for(const q of P){const d=(q[1]-r)**2+(q[2]-g)**2+(q[3]-b)**2;if(d<bd){bd=d;bi=q[0]}}return bi}
+function buildDXF(){const f=st.ftpp,X=p=>(p[0]*f).toFixed(4),Y=p=>(-p[1]*f).toFixed(4),o=[],w=(...a)=>o.push(...a);
+  const ln=l=>dxfS(String(l?l.name:'0').replace(/[<>\/\\":;?*|=`]/g,'_')||'0');
+  const LINE=(L,a,b)=>w('0','LINE','8',L,'10',X(a),'20',Y(a),'30','0','11',X(b),'21',Y(b),'31','0');
+  const CTXT=(L,p,h,s,rot)=>w('0','TEXT','8',L,'10',X(p),'20',Y(p),'30','0','40',(h*f).toFixed(4),'1',dxfS(s),'50',String(+(rot||0).toFixed(3)),'72','1','11',X(p),'21',Y(p),'31','0','73','2');
+  const ARROW=(L,tip,dir,ar)=>{LINE(L,tip,[tip[0]+dir[0]*ar-dir[1]*ar*.3,tip[1]+dir[1]*ar+dir[0]*ar*.3]);LINE(L,tip,[tip[0]+dir[0]*ar+dir[1]*ar*.3,tip[1]+dir[1]*ar-dir[0]*ar*.3])};
+  w('999','Naksha CAD - Creator: Md. Taokir Ahmed, Surveyor, Upazila Settlement Office, Pirganj, Rangpur');w('0','SECTION','2','HEADER','9','$ACADVER','1','AC1009','0','ENDSEC');
+  w('0','SECTION','2','TABLES','0','TABLE','2','LAYER','70',String(st.layers.length));
+  for(const l of st.layers)w('0','LAYER','2',ln(l),'70','0','62',String((l.vis?1:-1)*aci(l.color)),'6','CONTINUOUS');
+  w('0','ENDTAB','0','ENDSEC','0','SECTION','2','ENTITIES');
+  for(const e of st.ents){const L=ln(lay(e.l))+(e.col?'\r\n62\r\n'+aci(e.col):'');
+    if(e.t==='poly'){if(e.pts.length===2&&!e.closed)LINE(L,e.pts[0],e.pts[1]);
+      else{w('0','POLYLINE','8',L,'66','1','10','0','20','0','30','0','70',e.closed?'1':'0');for(const p of e.pts)w('0','VERTEX','8',L,'10',X(p),'20',Y(p),'30','0');w('0','SEQEND','8',L)}}
+    else if(e.t==='circ')w('0','CIRCLE','8',L,'10',X(e.c),'20',Y(e.c),'30','0','40',(e.r*f).toFixed(4));
+    else if(e.t==='text')String(e.s).split('\n').forEach((t,i)=>{const p=polar(e.p,i*1.4*e.h,(e.rot||0)-90);w('0','TEXT','8',L,'10',X(p),'20',Y(p),'30','0','40',(e.h*f).toFixed(4),'1',dxfS(t),'50',String(+(e.rot||0).toFixed(3)),...(e.al==='c'||e.al==='r'?['72',e.al==='c'?'1':'2','11',X(p),'21',Y(p),'31','0']:[]))});
+    else if(e.t==='ldim'){const G=dimG(e),gap=e.h*.25,ex=e.h*.5,ar=Math.min(e.h*.9,G.L/3);
+      LINE(L,[e.a[0]+G.n[0]*G.s*gap,e.a[1]+G.n[1]*G.s*gap],[G.A[0]+G.n[0]*G.s*ex,G.A[1]+G.n[1]*G.s*ex]);LINE(L,[e.b[0]+G.n[0]*G.s*gap,e.b[1]+G.n[1]*G.s*gap],[G.B[0]+G.n[0]*G.s*ex,G.B[1]+G.n[1]*G.s*ex]);
+      LINE(L,G.A,G.B);ARROW(L,G.A,G.u,ar);ARROW(L,G.B,[-G.u[0],-G.u[1]],ar);CTXT(L,dimTP(e),e.h,dimStr(e,true),readable(ang(e.a,e.b)))}
+    else if(e.t==='adim'){w('0','ARC','8',L,'10',X(e.c),'20',Y(e.c),'30','0','40',(e.r*f).toFixed(4),'50',nA(e.a1).toFixed(4),'51',nA(e.a2).toFixed(4));
+      const ar=Math.min(e.h*.9,e.r*sweep(e)*Math.PI/180/3),r1=e.a1*Math.PI/180,r2=e.a2*Math.PI/180;ARROW(L,polar(e.c,e.r,e.a1),[-Math.sin(r1),-Math.cos(r1)],ar);ARROW(L,polar(e.c,e.r,e.a2),[Math.sin(r2),Math.cos(r2)],ar);CTXT(L,adTP(e),e.h,dimStr(e,true),0)}}
+  w('0','ENDSEC','0','EOF');return o.join('\r\n')+'\r\n'}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=-1;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^-1)>>>0}
+function zip1(name,data){const nm=new TextEncoder().encode(name),crc=crc32(data),sz=data.length;
+  const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(12,0x21,true);lh.setUint32(14,crc,true);lh.setUint32(18,sz,true);lh.setUint32(22,sz,true);lh.setUint16(26,nm.length,true);
+  const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(14,0x21,true);ch.setUint32(16,crc,true);ch.setUint32(20,sz,true);ch.setUint32(24,sz,true);ch.setUint16(28,nm.length,true);
+  const end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,1,true);end.setUint16(10,1,true);end.setUint32(12,46+nm.length,true);end.setUint32(16,30+nm.length+sz,true);
+  return new Blob([lh,nm,data,ch,nm,end],{type:'application/zip'})}
+$('exDxf').addEventListener('click',()=>{if(!st.ents.length)return toast('আঁকা কিছু নেই');const s=buildDXF(),u=new TextEncoder().encode(s),n='naksha-'+stamp();saveFile(n+'-dxf.zip',zip1(n+'.dxf',u),n+'.dxf',new Blob([s],{type:'application/dxf'}))});
+function drawImgsOn(g,minOp){for(const m of imgs()){const C=IMC[m.id];if(!m.vis||!C)continue;g.save();g.translate(m.tx,m.ty);g.rotate(-m.rot*Math.PI/180);g.scale(m.s,m.s);g.globalAlpha=Math.max(minOp||0,m.op);g.drawImage(C.cv,0,0);g.restore()}g.globalAlpha=1}
+$('exPng').addEventListener('click',()=>{let b=extents();if(!b)return toast('আঁকা কিছু নেই');const m=20;b=[b[0]-m,b[1]-m,b[2]+m,b[3]+m];const sc=Math.min(4,4000/Math.max(b[2]-b[0],b[3]-b[1]));
+  const c=document.createElement('canvas');c.width=Math.round((b[2]-b[0])*sc);c.height=Math.round((b[3]-b[1])*sc);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.setTransform(sc,0,0,sc,-b[0]*sc,-b[1]*sc);
+  if(st.imgOn)drawImgsOn(g,1);const lw=Math.max(2,Math.max(c.width,c.height)/1600)/sc;g.lineJoin='round';g.lineCap='round';
+  for(const e of st.ents){const L=lay(e.l);if(!L||!L.vis)continue;drawEnt(e,printCol(e.col||L.color),lw,g)}
+  c.toBlob(bl=>bl?saveFile('naksha-'+stamp()+'.png',bl):toast('ছবি বানানো গেল না'),'image/png')});
+const toDataURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r(null);f.readAsDataURL(b)});
+const dataToBlob=u=>{const [h,b64]=u.split(',');const bin=atob(b64),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:(h.match(/data:([^;]+)/)||[])[1]||'image/jpeg'})};
+$('pjSave').addEventListener('click',async()=>{const images=[];for(const m of imgs()){const b=await kvGet('img_'+m.id);if(b)images.push({id:m.id,data:await toDataURL(b)})}const o={app:'naksha-cad',v:2,st,view,images};saveFile('naksha-'+stamp()+'.json',new Blob([JSON.stringify(o)],{type:'application/json'}))});
+$('pjOpen').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=='naksha-cad')throw 0;
+  push();for(const m of imgs())kvSet('img_'+m.id,null);for(const k in IMC)delete IMC[k];selImg.clear();Object.assign(st,o.st);view=o.view||view;
+  if(o.images){for(const it of o.images){await kvSet('img_'+it.id,dataToBlob(it.data))}const keep=[];for(const m of imgs())if(await restoreImage(m))keep.push(m);st.imgs=keep}
+  else{st.imgs=[];if(o.image)await migrateOld(dataToBlob(o.image))}
+  syncUI();save();$('shFile').classList.remove('open');fit();toast('প্রজেক্ট খোলা হয়েছে')}catch(err){toast('এটা নকশা ক্যাড প্রজেক্ট ফাইল নয়')}});
+function twice(id,fn){const b=$(id),t=b.textContent;b.addEventListener('click',()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent=t;fn()}else{b.dataset.sure='1';b.textContent='নিশ্চিত? আবার চাপুন';setTimeout(()=>{delete b.dataset.sure;b.textContent=t},3000)}})}
+twice('clrDraw',()=>{push();st.ents=[];sel.clear();lastTrace=null;save();req();toast('সব আঁকা মুছে ফেলা হয়েছে')});
+twice('newAll',()=>{push();st.ents=[];sel.clear();defLayers();for(const m of imgs())kvSet('img_'+m.id,null);for(const k in IMC)delete IMC[k];st.imgs=[];selImg.clear();st.img=null;st.ftpp=1;st.scale='';kvSet('img',null);lastTrace=null;save();syncUI();fit()});
+
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}
+  else if(e.key==='Escape'){setTool(tool)}else if(e.key==='Delete'&&sel.size){act('del')}else if(e.key==='Enter'&&tool==='poly'){act('fin')}});
+
+function syncUI(){$('fSnap').classList.toggle('on',st.snap);$('fLen').classList.toggle('on',st.showLen);$('imgOn').checked=st.imgOn;$('dpi').value=st.dpi||300;
+  const o=[...$('scSel').options].find(x=>x.value===String(st.ipm));$('scSel').value=o?o.value:'c';$('scCus').value=st.ipm||16;$('scCusW').style.display=$('scSel').value==='c'?'flex':'none';
+  if(!lay(st.cur))st.cur=st.layers[0].id;renderTools();renderLay();renderImgs();scInfo();req()}
+(async()=>{let had=false;try{const s=JSON.parse(localStorage.getItem('nakshaCad1')||'null');if(s&&s.layers){const v=s.view;delete s.view;Object.assign(st,s);if(v)view=v;had=true}}catch(e){}
+  syncUI();
+  if(st.imgs&&st.imgs.length){const keep=[];for(const m of st.imgs)if(await restoreImage(m))keep.push(m);st.imgs=keep}
+  else if(st.img){const b=await kvGet('img');if(b)await migrateOld(b);else st.img=null}
+  renderImgs();
+  if(!had)fit();scInfo();req()})();
+if(document.fonts)document.fonts.load(`16px ${FONT}`,'অআক').then(req).catch(()=>{});
+}
+
+;(()=>{let dp=null;const b=document.getElementById('instBtn');addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;if(b)b.style.display='block'});if(b)b.onclick=async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e){}dp=null;b.style.display='none'};addEventListener('appinstalled',()=>{if(b)b.style.display='none'})})();
+
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
